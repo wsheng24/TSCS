@@ -6,10 +6,11 @@ from typing import Optional
 
 
 # ---------------------------
-# Project-wide fixed choices
+# Defaults
 # ---------------------------
-DEFAULT_LAYOUT = "pipeline"
+DEFAULT_LAYOUT = "pipeline_three_agents"
 DEFAULT_NUM_PLAYERS = 3
+DEFAULT_RUN_PREFIX = "inf_div"
 
 
 @dataclass(frozen=True)
@@ -21,14 +22,8 @@ class EnvConfig:
     gpu_id: int = 0
 
     def validate(self) -> None:
-        assert self.layout == DEFAULT_LAYOUT, (
-            f"Layout must remain '{DEFAULT_LAYOUT}' for this project."
-        )
-        assert self.num_players == DEFAULT_NUM_PLAYERS, (
-            f"num_players must match DEFAULT_NUM_PLAYERS ({DEFAULT_NUM_PLAYERS}) for this config."
-        )
         assert self.horizon == 400, (
-            f"Horizon is fixed at 400 for the {DEFAULT_LAYOUT} layout."
+            "Horizon is fixed at 400."
         )
         assert self.n_envs > 0, "n_envs must be positive."
 
@@ -115,12 +110,13 @@ class PopulationConfig:
 class TrainConfig:
     seed: int = 0
     run_root: Path = Path("runs")
+    run_prefix: str = DEFAULT_RUN_PREFIX
     log_every_updates: int = 1
     ckpt_every_chunks: int = 1
 
     def run_dir(self, env: EnvConfig, pop: PopulationConfig) -> Path:
         return self.run_root / (
-            f"mep_{env.layout}_"
+            f"{self.run_prefix}_{env.layout}_"
             f"pop{pop.population_size}_"
             f"team{pop.steps_per_team // 1_000_000}M_"
             f"chunk{pop.chunk_steps_per_team // 1_000_000}M_"
@@ -198,11 +194,18 @@ def make_default_config(
     *,
     seed: Optional[int] = None,
     gpu_id: Optional[int] = None,
+    layout: Optional[str] = None,
+    num_players: Optional[int] = None,
+    run_prefix: Optional[str] = None,
     population_size: Optional[int] = None,
     steps_per_team: Optional[int] = None,
     chunk_steps_per_team: Optional[int] = None,
 ) -> Config:
-    env = EnvConfig(gpu_id=EnvConfig.gpu_id if gpu_id is None else gpu_id)
+    env = EnvConfig(
+        layout=EnvConfig.layout if layout is None else layout,
+        num_players=EnvConfig.num_players if num_players is None else num_players,
+        gpu_id=EnvConfig.gpu_id if gpu_id is None else gpu_id,
+    )
     ppo = PPOConfig()
     iscs = ISCSConfig()
     mep = MEPConfig()
@@ -215,7 +218,10 @@ def make_default_config(
             else chunk_steps_per_team
         ),
     )
-    train = TrainConfig(seed=TrainConfig.seed if seed is None else seed)
+    train = TrainConfig(
+        seed=TrainConfig.seed if seed is None else seed,
+        run_prefix=TrainConfig.run_prefix if run_prefix is None else run_prefix,
+    )
 
     cfg = Config(
         env=env,

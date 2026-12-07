@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-
 from __future__ import annotations
 
 import argparse
@@ -9,8 +7,10 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
+from .config import DEFAULT_RUN_PREFIX
 
-RUN_PATTERN = re.compile(r"^(iscs_mep_.+)_seed(\d+)$")
+
+RUN_PATTERN = re.compile(r"^(.+)_seed(\d+)$")
 ACTOR_PATTERN = re.compile(r"^team(\d+)_actor(\d+)_upd(\d+)\.pt$")
 
 
@@ -24,19 +24,24 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--layout",
         required=True,
-        help="Layout name embedded in the run folder, for example 'pipeline'.",
+        help="Layout name embedded in the run folder, for example 'pipeline_three_agents'.",
+    )
+    parser.add_argument(
+        "--run-prefix",
+        default=DEFAULT_RUN_PREFIX,
+        help="Run folder prefix, as passed to train_population.py.",
     )
     parser.add_argument(
         "--runs-root",
         type=Path,
         default=Path("runs"),
-        help="Root directory containing iscs_mep run folders.",
+        help="Root directory containing run folders.",
     )
     parser.add_argument(
         "--dest-root",
         type=Path,
-        default=Path("runs/iscs_mep_pool"),
-        help="Root directory where the extracted pool will be written.",
+        default=None,
+        help="Root directory for the extracted pool. Default: runs/<run-prefix>_pool.",
     )
     parser.add_argument(
         "--include-seed0",
@@ -148,12 +153,13 @@ def copy_selected_checkpoints(
 
 def main() -> None:
     args = parse_args()
+    dest_root = args.dest_root or Path("runs") / f"{args.run_prefix}_pool"
 
     runs_root = args.runs_root
     if not runs_root.is_dir():
         raise FileNotFoundError(f"Runs root not found: {runs_root}")
 
-    layout_token = f"iscs_mep_{args.layout}_"
+    layout_token = f"{args.run_prefix}_{args.layout}_"
     matched_runs: list[tuple[int, Path]] = []
     for run_dir in sorted(runs_root.iterdir()):
         if not run_dir.is_dir():
@@ -190,7 +196,7 @@ def main() -> None:
             for team_id, updates in updates_by_team.items()
         }
 
-        destination_dir = args.dest_root / args.layout / f"seed{seed}"
+        destination_dir = dest_root / args.layout / f"seed{seed}"
         copied = copy_selected_checkpoints(
             checkpoint_dir=checkpoint_dir,
             destination_dir=destination_dir,

@@ -1,4 +1,4 @@
-# marl_ctde_empowerment/core/utils.py
+# ctde/core/utils.py
 from __future__ import annotations
 
 import json

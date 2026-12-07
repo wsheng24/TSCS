@@ -1,4 +1,4 @@
-# marl_ctde_empowerment/core/rollout_buffer_per_agent.py
+# ctde/core/rollout_buffer_per_agent.py
 from __future__ import annotations
 
 from dataclasses import dataclass

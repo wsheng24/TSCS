@@ -1,4 +1,4 @@
-# marl_ctde_empowerment/core/nets.py
+# ctde/core/nets.py
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -91,7 +91,7 @@ class Actor(nn.Module):
         logits = self.forward(obs)
         if deterministic:
             action = torch.argmax(logits, dim=-1)
-            # log prob of the chosen action under a one-hot (approx) – used rarely
+            # log prob of the chosen action under a one-hot (approx) - used rarely
             logp = F.log_softmax(logits, dim=-1).gather(1, action.unsqueeze(-1)).squeeze(-1)
             return action.to(torch.int64), logp
         dist = torch.distributions.Categorical(logits=logits)
@@ -165,7 +165,7 @@ def build_default_networks(
     device: torch.device | str = "cpu",
 ) -> Networks:
     """
-    Construct three decentralized actors and one centralized critic.
+    Construct one decentralized actor per player and one centralized critic.
     """
     actors = tuple(
         Actor(obs_shape, action_dim=action_dim, embed_dim=embed_dim) for _ in range(num_players)

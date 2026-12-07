@@ -10,17 +10,17 @@ from envs import overcooked_reimplement as ovr
 from ctde.influence import salient_action as sa
 from ctde.influence import salient_features as sf
 
-LAYOUT_DIR = Path(__file__).resolve().parents[1] / "overcooked_ai" / "src" / "overcooked_ai_py" / "data" / "layouts"
+LAYOUT_DIR = Path(__file__).resolve().parents[1] / "layouts"
 LAYOUTS = (
     "pipeline_two_agents",
-    "pipeline",
+    "pipeline_three_agents",
     "pipeline_four_agents",
     "forced_coordination_two_agents",
-    "forced_coordination",
+    "forced_coordination_three_agents",
     "asymmetric_advantages_two_agents",
-    "tripleway_coordination",
+    "asymmetric_advantages_three_agents",
 )
-MADRONA_LAYOUTS = ("pipeline", "forced_coordination", "asymmetric_advantages_two_agents")
+MADRONA_LAYOUTS = ("pipeline_three_agents", "forced_coordination_three_agents", "asymmetric_advantages_two_agents")
 TERRAIN_CHARS = " PXOTDS"
 PLAYER_CHARS = "1234567890"
 COOK_TIME = 20
@@ -420,8 +420,8 @@ def _assert_all_zero(mdp: ovr.DummyMDP, state: ovr.OvercookedState) -> None:
 
 
 def test_fixed_cases() -> None:
-    """Each score-table case and the all-zero case give the expected scores and masks on pipeline."""
-    mdp = _make_mdp(_load_layout("pipeline"))
+    """Each score-table case and the all-zero case give the expected scores and masks on pipeline_three_agents."""
+    mdp = _make_mdp(_load_layout("pipeline_three_agents"))
     for label, agent, objects, expected in FIXED_CASES:
         _assert_fixed(mdp, _fixed_state(mdp, (agent,) + OTHERS, objects), expected, label)
     _assert_all_zero(mdp, _fixed_state(mdp, ALL_ZERO_PLAYERS, {}))
@@ -487,7 +487,7 @@ def _check_short_rollout() -> None:
 
 def _check_compute_shapes() -> None:
     """compute_salient_labels returns runner-shaped outputs that match per-step masks on a small batch."""
-    mdp = _make_mdp(_load_layout("pipeline"))
+    mdp = _make_mdp(_load_layout("pipeline_three_agents"))
     rng, gen = np.random.default_rng(0), torch.Generator().manual_seed(0)
     t_steps, n_envs, k, players = 12, 2, 4, mdp.num_players
     obs = torch.stack(

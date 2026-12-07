@@ -1,4 +1,4 @@
-# marl_ctde_empowerment/influence/interact_seq_calc.py
+# ctde/influence/interact_seq_calc.py
 from __future__ import annotations
 
 from typing import Literal
@@ -27,7 +27,7 @@ def interact_seq_lift_from_logits(
         w_j(y | s_t)
 
     Intrinsic (lift vs baseline):
-        r^{Δp,(K)}_{i,t}
+        r^{Delta p,(K)}_{i,t}
           = 1/(P-1) * sum_{j != i} [
                 q_{i->j}(y=1 | s_t, a_t^i) - w_j(y=1 | s_t)
             ]

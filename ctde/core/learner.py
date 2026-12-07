@@ -1,4 +1,4 @@
-# marl_ctde_empowerment/core/learner.py
+# ctde/core/learner.py
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -25,7 +25,7 @@ class LearnerStats:
 
 class Learner:
     """
-    PPO-CTDE learner: 3 decentralized actors + centralized critic.
+    PPO-CTDE learner: one decentralized actor per player + centralized critic.
     - Uses joint GAE/returns from the buffer for all actors.
     - Updates actors separately (per-actor minibatches from buffer).
     - Updates critic on joint obs batches.

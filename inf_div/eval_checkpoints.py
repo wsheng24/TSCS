@@ -14,13 +14,13 @@ import torch
 from envs.overcooked_env import OvercookedMadrona
 from ctde.core.actor_wrapper import load_ctde_actor_policy
 
+from .config import DEFAULT_LAYOUT
+from .envs.make_env import check_layout_players
+
 
 CHECKPOINT_RE = re.compile(r"^team(?P<team>\d+)_actor(?P<actor>\d+)_upd(?P<update>\d+)\.pt$")
 SEED_DIR_RE = re.compile(r"^seed(?P<seed>\d+)$")
 REPO_ROOT = Path(__file__).resolve().parents[1]
-
-# NEED TO CHANGE LAYOUT before RUN
-DEFAULT_ROOT = REPO_ROOT / "user_study_demo/partner/forced_coordination/experiments/iscs_mep/original_data"
 
 
 def seed_all(seed: int) -> None:
@@ -126,6 +126,7 @@ def discover_seed_checkpoint_roots(root: Path) -> list[tuple[int | None, Path]]:
 
 def load_team_controllers(actor_paths: list[Path], layout: str) -> dict[int, object]:
     num_players = len(actor_paths)
+    check_layout_players(layout, num_players)
     obs_shape, num_actions = infer_obs_act(layout, num_players)
     ctrls: dict[int, object] = {}
     for pid, path in enumerate(actor_paths, start=1):
@@ -285,10 +286,10 @@ def main() -> None:
     parser.add_argument(
         "--root",
         type=Path,
-        default=DEFAULT_ROOT,
+        required=True,
         help="Directory containing either seed*/ folders or teamX_actorY_updZZZZ.pt files.",
     )
-    parser.add_argument("--layout", type=str, default="pipeline", help="Overcooked layout.")
+    parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT, help="Overcooked layout.")
     parser.add_argument("--time", type=int, default=80, help="Seconds per run. 1 second = 5 environment steps.")
     parser.add_argument("--seed", type=int, default=1, help="Base seed for reproducible evaluation.")
     parser.add_argument(

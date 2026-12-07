@@ -5,19 +5,15 @@ from typing import Tuple
 import numpy as np
 import torch
 
-from ..config import Config, DEFAULT_LAYOUT, DEFAULT_NUM_PLAYERS
-from envs.overcooked_env import OvercookedMadrona
+from ..config import Config
+from envs.overcooked_env import OvercookedMadrona, get_base_layout_params
 
 
 def make_vec_env(cfg: Config) -> OvercookedMadrona:
     """
     Create the vectorized OvercookedMadrona env with the locked ISCS+MEP contract.
     """
-    assert cfg.env.layout == DEFAULT_LAYOUT, f"Layout must remain '{DEFAULT_LAYOUT}'."
-    assert cfg.env.num_players == DEFAULT_NUM_PLAYERS, (
-        f"num_players must match DEFAULT_NUM_PLAYERS ({DEFAULT_NUM_PLAYERS})."
-    )
-    assert cfg.env.horizon == 400, f"Horizon must be 400 for the {DEFAULT_LAYOUT} layout."
+    assert cfg.env.horizon == 400, "Horizon must be 400."
 
     if cfg.train.seed is not None:
         np.random.seed(cfg.train.seed)
@@ -59,6 +55,15 @@ def _validate_observation_contract(env: OvercookedMadrona, cfg: Config) -> None:
         arr = agent_obs.obs
         assert arr.shape[1:] == (w, h, c), (
             f"Per-agent obs last dims must be {(w, h, c)}, got {arr.shape[1:]}"
+        )
+
+
+def check_layout_players(layout: str, num_players: int) -> None:
+    """Raise ValueError if the layout's player count differs from num_players."""
+    layout_players = get_base_layout_params(layout, horizon=1)["num_players"]
+    if layout_players != num_players:
+        raise ValueError(
+            f"Layout '{layout}' has {layout_players} players, but {num_players} agents were given."
         )
 
 

@@ -11,17 +11,20 @@ from torch.utils.tensorboard import SummaryWriter
 
 from ctde.core.utils import AverageMeter, set_seed, write_json
 
-from .config import Config, make_default_config
+from .config import DEFAULT_LAYOUT, DEFAULT_NUM_PLAYERS, DEFAULT_RUN_PREFIX, Config, make_default_config
 from .core.checkpointing import save_actor_snapshot, save_population_checkpoint
 from .core.logging import build_update_message, write_team_progress_scalars, write_update_scalars
 from .core.population_manager import PopulationManager
 from .core.population_runner import PopulationRunner
 from .core.team_bundle import build_team_bundle
-from .envs.make_env import make_vec_env, spaces_summary
+from .envs.make_env import check_layout_players, make_vec_env, spaces_summary
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="ISCS + MEP live-population training")
+    p.add_argument("--layout", default=DEFAULT_LAYOUT, help="Layout name in the overcooked_ai_py layouts folder.")
+    p.add_argument("--num-players", type=int, default=DEFAULT_NUM_PLAYERS, help="Must match the layout's player count.")
+    p.add_argument("--run-prefix", default=DEFAULT_RUN_PREFIX, help="Prefix of the run folder name.")
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--gpu-id", type=int, default=None)
     p.add_argument("--population-size", type=int, default=None)
@@ -45,6 +48,7 @@ def _override_train_cfg(
     train = cfg.train.__class__(
         seed=cfg.train.seed,
         run_root=cfg.train.run_root,
+        run_prefix=cfg.train.run_prefix,
         log_every_updates=(
             cfg.train.log_every_updates if log_every_updates is None else log_every_updates
         ),
@@ -66,10 +70,14 @@ def _override_train_cfg(
 
 def main() -> None:
     args = parse_args()
+    check_layout_players(args.layout, args.num_players)
 
     cfg = make_default_config(
         seed=args.seed,
         gpu_id=args.gpu_id,
+        layout=args.layout,
+        num_players=args.num_players,
+        run_prefix=args.run_prefix,
         population_size=args.population_size,
         steps_per_team=args.steps_per_team,
         chunk_steps_per_team=args.chunk_steps_per_team,

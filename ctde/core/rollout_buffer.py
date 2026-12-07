@@ -1,4 +1,4 @@
-# marl_ctde_empowerment/core/rollout_buffer.py
+# ctde/core/rollout_buffer.py
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -19,7 +19,7 @@ class BufferSpec:
 
 class CTDERolloutBuffer:
     """
-    Rollout storage for CTDE with a centralized critic and 3 decentralized actors.
+    Rollout storage for CTDE with a centralized critic and one decentralized actor per player.
     Stores per-agent trajectories needed by PPO (obs, act, logp), and shared
     team signals for the centralized critic (reward, done, value, adv, ret).
 

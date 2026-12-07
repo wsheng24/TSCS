@@ -1,4 +1,4 @@
-# marl_ctde_empowerment/empowerment/posterior_net.py
+# ctde/core/posterior_net.py
 from __future__ import annotations
 
 import torch

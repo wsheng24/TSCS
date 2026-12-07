@@ -6,11 +6,10 @@ from typing import Optional
 
 
 # ---------------------------
-# Project-wide fixed choices
+# Defaults
 # ---------------------------
-# Locked for this project unless you explicitly change them:
-DEFAULT_LAYOUT = "pipeline"  # DO NOT change without instruction
-DEFAULT_NUM_PLAYERS = 3  # 3-agent CTDE, asymmetric streamline passing
+DEFAULT_LAYOUT = "pipeline_three_agents"
+DEFAULT_NUM_PLAYERS = 3
 
 
 # ---------------------------
@@ -24,11 +23,9 @@ class EnvConfig:
     horizon: int = 400
     gpu_id: int = 0
 
-    # Safety checks to prevent accidental drift
+    # Sanity checks
     def validate(self) -> None:
-        assert self.layout == DEFAULT_LAYOUT, "Layout must remain 'pipeline' for this project."
-        assert self.num_players == DEFAULT_NUM_PLAYERS, "This project assumes exactly 3 agents."
-        assert self.horizon == 400, "Horizon is fixed at 400 for the pipeline layout."
+        assert self.horizon == 400, "Horizon is fixed at 400."
         assert self.n_envs > 0, "n_envs must be positive."
 
 
@@ -72,7 +69,7 @@ class TrainConfig:
 
     def minibatches_per_epoch(self, env: EnvConfig, ppo: PPOConfig) -> int:
         # samples per epoch / batch_size
-        samples = env.n_envs * ppo.n_steps * env.num_players  # 3 actors generate actions each step
+        samples = env.n_envs * ppo.n_steps * env.num_players  # one action per actor per step
         assert samples % ppo.batch_size == 0, (
             f"(n_envs*n_steps*num_players) must be divisible by batch_size; got {samples} vs {ppo.batch_size}."
         )

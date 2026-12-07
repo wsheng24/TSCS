@@ -1,4 +1,4 @@
-# marl_ctde_empowerment/influence/interact_seq_trainer.py
+# ctde/influence/interact_seq_trainer.py
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -32,7 +32,7 @@ class InteractSeqTrainer:
           w_j(y | s_t)
 
     Intrinsic (lift vs baseline):
-        r^{Δp,(K)}_{i,t}
+        r^{Delta p,(K)}_{i,t}
           = 1/(P-1) * sum_{j != i} [
                 q_{i->j}(y=1 | s_t, a_t^i) - w_j(y=1 | s_t)
             ]
