@@ -23,6 +23,11 @@ venv/
 .env.*
 !.env.example
 
+# Credential files
+*.pem
+*.key
+credentials*.json
+
 # Runs and logs
 runs/
 logs/
