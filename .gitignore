@@ -1,0 +1,64 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Build outputs and packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment files (keep the example)
+.env
+.env.*
+!.env.example
+
+# Runs and logs
+runs/
+logs/
+*.log
+
+# Slurm logs
+slurm_logs/
+*.out
+*.err
+
+# Checkpoints and other large artifacts
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.zip
+*.npz
+*.npy
+*.hdf5
+*.h5
+*.pkl
+
+# LLM prompt histories
+prompt_history*.txt
+
+# Raw survey exports
+demographics.csv
+teq.csv
+
+# Editors and OS files
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
