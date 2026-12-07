@@ -67,5 +67,13 @@ def check_layout_players(layout: str, num_players: int) -> None:
         )
 
 
+def resolve_num_players(layout: str, num_players: int | None) -> int:
+    """Return the layout's player count, or num_players after checking it against the layout."""
+    if num_players is None:
+        return get_base_layout_params(layout, horizon=1)["num_players"]
+    check_layout_players(layout, num_players)
+    return num_players
+
+
 def spaces_summary(env: OvercookedMadrona) -> Tuple[tuple, int]:
     return tuple(env.observation_space.shape), env.action_space.n

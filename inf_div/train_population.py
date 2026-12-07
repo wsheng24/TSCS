@@ -11,20 +11,22 @@ from torch.utils.tensorboard import SummaryWriter
 
 from ctde.core.utils import AverageMeter, set_seed, write_json
 
-from .config import DEFAULT_LAYOUT, DEFAULT_NUM_PLAYERS, DEFAULT_RUN_PREFIX, Config, make_default_config
+from .config import DEFAULT_LAYOUT, DEFAULT_RUN_PREFIX, Config, ISCSConfig, MEPConfig, make_default_config
 from .core.checkpointing import save_actor_snapshot, save_population_checkpoint
 from .core.logging import build_update_message, write_team_progress_scalars, write_update_scalars
 from .core.population_manager import PopulationManager
 from .core.population_runner import PopulationRunner
 from .core.team_bundle import build_team_bundle
-from .envs.make_env import check_layout_players, make_vec_env, spaces_summary
+from .envs.make_env import make_vec_env, resolve_num_players, spaces_summary
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="ISCS + MEP live-population training")
     p.add_argument("--layout", default=DEFAULT_LAYOUT, help="Layout name in the overcooked_ai_py layouts folder.")
-    p.add_argument("--num-players", type=int, default=DEFAULT_NUM_PLAYERS, help="Must match the layout's player count.")
+    p.add_argument("--num-players", type=int, default=None, help="Default: the layout's player count. If given, it must match.")
     p.add_argument("--run-prefix", default=DEFAULT_RUN_PREFIX, help="Prefix of the run folder name.")
+    p.add_argument("--lambda-inf", type=float, default=ISCSConfig.lambda_iscs, help="Influence reward weight; 0 turns it off.")
+    p.add_argument("--lambda-div", type=float, default=MEPConfig.lambda_mep, help="Diversity (MEP) reward weight; 0 turns it off.")
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--gpu-id", type=int, default=None)
     p.add_argument("--population-size", type=int, default=None)
@@ -70,17 +72,19 @@ def _override_train_cfg(
 
 def main() -> None:
     args = parse_args()
-    check_layout_players(args.layout, args.num_players)
+    num_players = resolve_num_players(args.layout, args.num_players)
 
     cfg = make_default_config(
         seed=args.seed,
         gpu_id=args.gpu_id,
         layout=args.layout,
-        num_players=args.num_players,
+        num_players=num_players,
         run_prefix=args.run_prefix,
         population_size=args.population_size,
         steps_per_team=args.steps_per_team,
         chunk_steps_per_team=args.chunk_steps_per_team,
+        lambda_iscs=args.lambda_inf,
+        lambda_mep=args.lambda_div,
     )
     cfg = _override_train_cfg(
         cfg,
@@ -159,7 +163,7 @@ def main() -> None:
             ro_stats = runner.collect_rollout(
                 active_team=active_team,
                 live_teams=manager.live_teams(),
-                enable_mep=(manager.current_cycle >= 1),
+                enable_mep=(manager.current_cycle >= 1 and cfg.mep.lambda_mep > 0),
             )
             collect_time_meter.update(time.time() - t_collect0)
 

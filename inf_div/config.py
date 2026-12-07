@@ -13,6 +13,11 @@ DEFAULT_NUM_PLAYERS = 3
 DEFAULT_RUN_PREFIX = "inf_div"
 
 
+def default_pool_root(layout: str, run_prefix: str = DEFAULT_RUN_PREFIX) -> Path:
+    """Return the pool folder runs/<run_prefix>_pool/<layout>."""
+    return Path("runs") / f"{run_prefix}_pool" / layout
+
+
 @dataclass(frozen=True)
 class EnvConfig:
     layout: str = DEFAULT_LAYOUT
@@ -108,7 +113,7 @@ class PopulationConfig:
 
 @dataclass(frozen=True)
 class TrainConfig:
-    seed: int = 0
+    seed: int = 1
     run_root: Path = Path("runs")
     run_prefix: str = DEFAULT_RUN_PREFIX
     log_every_updates: int = 1
@@ -200,6 +205,8 @@ def make_default_config(
     population_size: Optional[int] = None,
     steps_per_team: Optional[int] = None,
     chunk_steps_per_team: Optional[int] = None,
+    lambda_iscs: Optional[float] = None,
+    lambda_mep: Optional[float] = None,
 ) -> Config:
     env = EnvConfig(
         layout=EnvConfig.layout if layout is None else layout,
@@ -207,8 +214,9 @@ def make_default_config(
         gpu_id=EnvConfig.gpu_id if gpu_id is None else gpu_id,
     )
     ppo = PPOConfig()
-    iscs = ISCSConfig()
-    mep = MEPConfig()
+    lambda_iscs = ISCSConfig.lambda_iscs if lambda_iscs is None else lambda_iscs
+    iscs = ISCSConfig(use_interact_seq=lambda_iscs != 0.0, lambda_iscs=lambda_iscs)
+    mep = MEPConfig(lambda_mep=MEPConfig.lambda_mep if lambda_mep is None else lambda_mep)
     population = PopulationConfig(
         population_size=PopulationConfig.population_size if population_size is None else population_size,
         steps_per_team=PopulationConfig.steps_per_team if steps_per_team is None else steps_per_team,

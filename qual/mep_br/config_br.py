@@ -4,12 +4,13 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Optional
 
+from inf_div.config import default_pool_root
+from qual.config import MEP_RUN_PREFIX
 
-DEFAULT_LAYOUT = "pipeline"
+
+DEFAULT_LAYOUT = "pipeline_three_agents"
 DEFAULT_NUM_PLAYERS = 3
-DEFAULT_ORIGINAL_DATA_ROOT = (
-    Path("user_study_demo/partner") / DEFAULT_LAYOUT / "experiments/mep/original_data"
-)
+DEFAULT_ORIGINAL_DATA_ROOT = default_pool_root(DEFAULT_LAYOUT, MEP_RUN_PREFIX)
 
 
 @dataclass(frozen=True)
@@ -47,7 +48,7 @@ class PartnerPoolConfig:
 
 @dataclass(frozen=True)
 class TrainConfig:
-    seed: int = 0
+    seed: int = 1
     total_steps: int = 30_015_488
     target_agent_idx: int = 0
     run_root: Path = Path("runs")
@@ -123,7 +124,7 @@ def make_default_config(
         gpu_id=EnvConfig.gpu_id if gpu_id is None else gpu_id,
     )
     ppo = PPOConfig()
-    default_original = Path("user_study_demo/partner") / env_layout / "experiments/mep/original_data"
+    default_original = default_pool_root(env_layout, MEP_RUN_PREFIX)
     partner_pool = PartnerPoolConfig(
         original_data_root=default_original if original_data_root is None else original_data_root,
     )

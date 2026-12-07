@@ -12,20 +12,14 @@ from typing import Any, Sequence
 
 import numpy as np
 
+from qual.config import DEFAULT_LAYOUT
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
 
-DEFAULT_RUN_NAME = "seed12345_lr0.001_bs256_dm64_h4_L2"
-DEFAULT_PARTNER_ROOT = REPO_ROOT / "user_study_demo" / "partner"
-DEFAULT_OUTPUT_DIR = (
-    REPO_ROOT
-    / "user_study_demo"
-    / "neurips_experiments"
-    / "trajectory_predictor_evaluation"
-)
+DEFAULT_PREDICTOR_BASE = Path("runs") / "predictor"
+DEFAULT_OUTPUT_DIR = Path("runs") / "predictor_eval"
 EXPECTED_MAX_SEQ_LEN = 20
 EXPECTED_FEATURE_NAMES = ("x", "y", "facing", "held", "action")
 
@@ -34,17 +28,6 @@ EXPECTED_FEATURE_NAMES = ("x", "y", "facing", "held", "action")
 class LayoutSpec:
     alias: str
     layout: str
-
-
-DEFAULT_LAYOUT_SPECS = (
-    LayoutSpec("PL2", "pipeline_two_agents"),
-    LayoutSpec("PL3", "pipeline"),
-    LayoutSpec("AA2", "asymmetric_advantages_two_agents"),
-    # The repository uses tripleway_coordination as the three-agent AA setting.
-    LayoutSpec("AA3", "tripleway_coordination"),
-    LayoutSpec("FC2", "forced_coordination_two_agents"),
-    LayoutSpec("FC3", "forced_coordination"),
-)
 
 
 @dataclass(frozen=True)
@@ -87,25 +70,22 @@ def parse_args() -> argparse.Namespace:
         )
     )
     parser.add_argument(
-        "--partner-root",
+        "--predictor-base",
         type=Path,
-        default=DEFAULT_PARTNER_ROOT,
-        help="Root containing per-layout partner experiment directories.",
+        default=DEFAULT_PREDICTOR_BASE,
+        help="Folder containing one predictor folder per layout (default: runs/predictor).",
     )
     parser.add_argument(
         "--run-name",
         type=str,
-        default=DEFAULT_RUN_NAME,
-        help="Predictor training-run directory name used for every layout.",
+        default=None,
+        help="Predictor training-run directory name used for every layout. Default: the only run per layout.",
     )
     parser.add_argument(
         "--layouts",
         nargs="+",
-        default=None,
-        help=(
-            "Optional subset specified by alias or directory name. "
-            "Defaults to PL2, PL3, AA2, AA3, FC2, and FC3."
-        ),
+        default=[DEFAULT_LAYOUT],
+        help=f"One or more layout names (default: {DEFAULT_LAYOUT}).",
     )
     parser.add_argument(
         "--batch-size",
@@ -144,53 +124,40 @@ def repo_relative(path: Path) -> str:
         return str(path.resolve())
 
 
-def select_layout_specs(requested: Sequence[str] | None) -> list[LayoutSpec]:
-    if not requested:
-        return list(DEFAULT_LAYOUT_SPECS)
+def select_layout_specs(requested: Sequence[str]) -> list[LayoutSpec]:
+    """Return one spec per requested layout, keeping order and dropping duplicates."""
+    return [LayoutSpec(alias=name, layout=name) for name in dict.fromkeys(requested)]
 
-    lookup: dict[str, LayoutSpec] = {}
-    for spec in DEFAULT_LAYOUT_SPECS:
-        lookup[spec.alias.casefold()] = spec
-        lookup[spec.layout.casefold()] = spec
 
-    selected: list[LayoutSpec] = []
-    seen: set[str] = set()
-    for value in requested:
-        key = value.casefold()
-        if key not in lookup:
-            choices = ", ".join(
-                f"{spec.alias} ({spec.layout})" for spec in DEFAULT_LAYOUT_SPECS
-            )
-            raise EvaluationError(f"Unknown layout '{value}'. Choices: {choices}")
-        spec = lookup[key]
-        if spec.alias not in seen:
-            selected.append(spec)
-            seen.add(spec.alias)
-    return selected
+def _resolve_checkpoint(experiment_root: Path, run_name: str | None) -> Path:
+    """Return the given run's checkpoint, or the only run's checkpoint when run_name is None."""
+    if run_name is not None:
+        return experiment_root / "training_runs" / run_name / "best_model.pt"
+    from qual.core.transformer_runtime import resolve_transformer_checkpoint
+
+    return resolve_transformer_checkpoint(experiment_root / "training_runs", None, "best_model.pt")
 
 
 def discover_artifacts(
     *,
-    partner_root: Path,
-    run_name: str,
+    predictor_base: Path,
+    run_name: str | None,
     layout_specs: Sequence[LayoutSpec],
 ) -> list[LayoutArtifacts]:
     artifacts: list[LayoutArtifacts] = []
     missing: list[Path] = []
 
     for spec in layout_specs:
-        experiment_root = (
-            partner_root / spec.layout / "experiments" / "no_inf"
-        ).resolve()
+        experiment_root = (predictor_base / spec.layout).resolve()
         processed_dir = experiment_root / "processed_data"
-        run_dir = experiment_root / "training_runs" / run_name
+        checkpoint_path = _resolve_checkpoint(experiment_root, run_name)
         item = LayoutArtifacts(
             spec=spec,
             experiment_root=experiment_root,
             train_path=processed_dir / "train.npz",
             val_path=processed_dir / "val.npz",
             test_path=processed_dir / "test.npz",
-            checkpoint_path=run_dir / "best_model.pt",
+            checkpoint_path=checkpoint_path,
         )
         artifacts.append(item)
         for path in (
@@ -932,12 +899,12 @@ def main() -> int:
     if args.batch_size <= 0:
         raise EvaluationError("--batch-size must be positive")
 
-    partner_root = resolve_from_repo(args.partner_root)
+    predictor_base = resolve_from_repo(args.predictor_base)
     output_dir = resolve_from_repo(args.output_dir)
     layout_specs = select_layout_specs(args.layouts)
     artifacts = discover_artifacts(
-        partner_root=partner_root,
-        run_name=str(args.run_name),
+        predictor_base=predictor_base,
+        run_name=args.run_name,
         layout_specs=layout_specs,
     )
 
@@ -1013,7 +980,7 @@ def main() -> int:
             "preprocessing regeneration",
         ],
         "configuration": {
-            "partner_root": repo_relative(partner_root),
+            "predictor_base": repo_relative(predictor_base),
             "run_name": str(args.run_name),
             "batch_size": int(args.batch_size),
             "device": str(device),

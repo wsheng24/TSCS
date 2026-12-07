@@ -4,20 +4,17 @@ import argparse
 import json
 import random
 import re
-import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from inf_div.config import default_pool_root
+from qual.config import DEFAULT_LAYOUT, default_predictor_root
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-USER_STUDY_DIR = REPO_ROOT / "user_study_demo"
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-if str(USER_STUDY_DIR) not in sys.path:
-    sys.path.insert(0, str(USER_STUDY_DIR))
 
 
 SEED_DIR_RE = re.compile(r"^seed(?P<seed>\d+)$")
@@ -101,7 +98,6 @@ def augment_obs(obs: np.ndarray, pid: int, total_roles: int, expected_c: int) ->
 
 def load_policy(path: Path, layout: str, num_players: int):
     from ctde.core.actor_wrapper import load_ctde_actor_policy
-    from rmappo_policy_wrapper import RMAPPOTorchPolicy
 
     obs_shape, num_actions = infer_obs_act(layout, num_players)
     try:
@@ -112,6 +108,8 @@ def load_policy(path: Path, layout: str, num_players: int):
             device="cpu",
         )
     except Exception:
+        from rmappo_policy_wrapper import RMAPPOTorchPolicy
+
         model = RMAPPOTorchPolicy(
             model_path=path,
             obs_shape=obs_shape,
@@ -396,15 +394,11 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Export deterministic and stochastic rollouts for iscs_mep team checkpoints."
     )
-    parser.add_argument("--layout", type=str, default="pipeline", help="Overcooked layout name.")
-    parser.add_argument(
-        "--experiment-root",
-        type=Path,
-        default=None,
-        help="Optional override for the iscs_mep experiment root. Defaults to user_study_demo/partner/<layout>/experiments/iscs_mep.",
-    )
+    parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT, help="Overcooked layout name.")
+    parser.add_argument("--pool-root", type=Path, default=None, help="Stage 1 pool. Default: runs/inf_div_pool/<layout>.")
+    parser.add_argument("--predictor-root", type=Path, default=None, help="Predictor folder. Default: runs/predictor/<layout>.")
     parser.add_argument("--horizon", type=int, default=400, help="Rollout horizon.")
-    parser.add_argument("--num-players", type=int, default=3, help="Number of agents in each rollout.")
+    parser.add_argument("--num-players", type=int, default=None, help="Number of agents in each rollout. Default: the layout's player count.")
     parser.add_argument("--base-seed", type=int, default=12345, help="Base RNG seed for rollout reproducibility.")
     parser.add_argument(
         "--limit-groups",
@@ -417,16 +411,13 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    from inf_div.envs.make_env import resolve_num_players
 
-    experiment_root = args.experiment_root
-    if experiment_root is None:
-        experiment_root = REPO_ROOT / "user_study_demo" / "partner" / args.layout / "experiments" / "iscs_mep"
-    experiment_root = experiment_root.resolve()
-
-    input_dir = experiment_root / "original_data"
-    output_dir = experiment_root / "rollout_data"
+    num_players = resolve_num_players(args.layout, args.num_players)
+    input_dir = (args.pool_root or default_pool_root(args.layout)).resolve()
+    output_dir = ((args.predictor_root or default_predictor_root(args.layout)) / "rollout_data").resolve()
     if not input_dir.exists():
-        raise FileNotFoundError(f"Original data directory not found: {input_dir}")
+        raise FileNotFoundError(f"Pool directory not found: {input_dir}")
 
     groups = discover_groups(input_dir)
     if args.limit_groups is not None:
@@ -443,10 +434,10 @@ def main() -> None:
         actor_paths = {int(k): v for k, v in group["actor_paths"].items()}
         model_kind = str(group["model_kind"])
 
-        if group_num_players != int(args.num_players):
+        if group_num_players != num_players:
             raise RuntimeError(
                 f"seed{seed_id}/team{team_id}/upd{update_id:04d} has {group_num_players} actor shards, "
-                f"but --num-players={int(args.num_players)}"
+                f"but num_players={num_players}"
             )
 
         rollout_specs = [("deterministic", True, 0)] + [
@@ -461,7 +452,7 @@ def main() -> None:
                 deterministic=deterministic,
                 horizon=int(args.horizon),
                 rollout_seed=rollout_seed,
-                num_players=int(args.num_players),
+                num_players=num_players,
             )
 
             output_path = output_dir / f"seed{seed_id}" / f"team{team_id}" / f"upd{update_id:04d}" / f"{rollout_kind}.npz"
@@ -487,7 +478,7 @@ def main() -> None:
                     deterministic=deterministic,
                     rollout_seed=rollout_seed,
                     num_steps=int(payload["num_steps"]),
-                    num_players=int(args.num_players),
+                    num_players=num_players,
                     model_kind=model_kind,
                     actor_paths=actor_paths,
                 )

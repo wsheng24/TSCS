@@ -4,11 +4,21 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Optional
 
+from inf_div.config import default_pool_root
 
-DEFAULT_LAYOUT = "pipeline_two_agents"
-DEFAULT_NUM_PLAYERS = 2
-DEFAULT_ORIGINAL_DATA_ROOT = Path("user_study_demo/partner") / DEFAULT_LAYOUT / "experiments/iscs_mep/original_data"
-DEFAULT_TRAINING_RUNS_ROOT = Path("user_study_demo/partner") / DEFAULT_LAYOUT / "experiments/iscs_mep/training_runs"
+
+DEFAULT_LAYOUT = "pipeline_three_agents"
+DEFAULT_NUM_PLAYERS = 3
+MEP_RUN_PREFIX = "mep"
+
+
+def default_predictor_root(layout: str) -> Path:
+    """Return the predictor folder runs/predictor/<layout>."""
+    return Path("runs") / "predictor" / layout
+
+
+DEFAULT_ORIGINAL_DATA_ROOT = default_pool_root(DEFAULT_LAYOUT)
+DEFAULT_TRAINING_RUNS_ROOT = default_predictor_root(DEFAULT_LAYOUT) / "training_runs"
 
 
 @dataclass(frozen=True)
@@ -70,7 +80,7 @@ class PartnerPoolConfig:
 
 @dataclass(frozen=True)
 class TrainConfig:
-    seed: int = 0
+    seed: int = 1
     total_steps: int = 50_003_968
     target_agent_idx: int = 0
     run_root: Path = Path("runs")
@@ -81,7 +91,7 @@ class TrainConfig:
         total_m = self.total_steps // 1_000_000
         alpha_tag = f"{steering.alpha:.3f}".rstrip("0").rstrip(".")
         return self.run_root / (
-            f"team_adaptation_{env.layout}_"
+            f"tscs_br_{env.layout}_"
             f"p{env.num_players}_"
             f"target{self.target_agent_idx}_"
             f"steps{total_m}M_"
@@ -170,8 +180,8 @@ def make_default_config(
         alpha=SteeringConfig.alpha if alpha is None else alpha,
         delta=SteeringConfig.delta if delta is None else delta,
     )
-    default_original = Path("user_study_demo/partner") / env_layout / "experiments/iscs_mep/original_data"
-    default_runs = Path("user_study_demo/partner") / env_layout / "experiments/iscs_mep/training_runs"
+    default_original = default_pool_root(env_layout)
+    default_runs = default_predictor_root(env_layout) / "training_runs"
     transformer = TransformerConfig(
         training_runs_root=default_runs if training_runs_root is None else training_runs_root,
         run_name=transformer_run_name,

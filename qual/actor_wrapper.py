@@ -113,8 +113,7 @@ class TeamAdaptationActorPolicy:
             positions=[(t_last, 0)],
             device=self.device,
         )
-        _, embedding, _, _ = self.transformer.infer(batch.X, batch.mask)
-        return embedding
+        return self.transformer.embed(batch.X, batch.mask)
 
     def _decode_state(self, env) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         try:
@@ -188,7 +187,6 @@ def load_team_adaptation_actor_policy(
     latent_dim: int | None = None,
     transformer_run_name: str | None = None,
     training_runs_root: str | Path | None = None,
-    evaluation_summary_path: str | Path | None = None,
     device: str | torch.device = "cpu",
 ) -> TeamAdaptationActorPolicy:
     """
@@ -207,14 +205,13 @@ def load_team_adaptation_actor_policy(
         target_agent_idx=target_agent_idx,
         training_runs_root=(None if training_runs_root is None else Path(training_runs_root)),
         transformer_run_name=transformer_run_name,
-        evaluation_summary_path=(None if evaluation_summary_path is None else Path(evaluation_summary_path)),
     )
     inferred_latent_dim = _infer_latent_dim(state) if latent_dim is None else int(latent_dim)
     transformer = load_frozen_transformer_bundle(
         training_runs_root=cfg.transformer.training_runs_root,
         run_name=cfg.transformer.run_name,
         checkpoint_name=cfg.transformer.checkpoint_name,
-        evaluation_summary_path=cfg.transformer.evaluation_summary_path,
+        evaluation_summary_path=None,
         device=device,
     )
     if inferred_latent_dim != int(transformer.model.head.in_features):

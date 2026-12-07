@@ -9,13 +9,13 @@ from typing import Any
 
 import numpy as np
 
-# NEED TO CHANGE LAYOUT and ROOT before RUN
-DEFAULT_LAYOUT = "forced_coordination"
+from inf_div.config import default_pool_root
+from qual.config import DEFAULT_LAYOUT, default_predictor_root
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_EXPERIMENT_ROOT = REPO_ROOT / "user_study_demo/partner/forced_coordination/experiments/iscs_mep"
 DEFAULT_MAX_SEQ_LEN = 20
 DEFAULT_FEATURE_NAMES = ("x", "y", "facing", "held", "action")
-DEFAULT_SCORE_THRESHOLD_FRACTION = 0.7
+DEFAULT_SCORE_THRESHOLD_FRACTION = 0.0
 
 
 @dataclass(frozen=True)
@@ -38,12 +38,8 @@ def parse_args() -> argparse.Namespace:
         description="Build a processed team-ID trajectory dataset from iscs_mep rollout files."
     )
     parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT, help="Single layout to process.")
-    parser.add_argument(
-        "--experiment-root",
-        type=Path,
-        default=None,
-        help="Optional override for the experiment root. Defaults to user_study_demo/partner/<layout>/experiments/iscs_mep.",
-    )
+    parser.add_argument("--pool-root", type=Path, default=None, help="Stage 1 pool. Default: runs/inf_div_pool/<layout>.")
+    parser.add_argument("--predictor-root", type=Path, default=None, help="Predictor folder. Default: runs/predictor/<layout>.")
     parser.add_argument(
         "--rollout-dir",
         type=Path,
@@ -108,18 +104,12 @@ def repo_relative_str(path: Path) -> str:
 
 
 def resolve_paths(args: argparse.Namespace) -> tuple[Path, Path, Path, Path]:
-    experiment_root = args.experiment_root
-    if experiment_root is None:
-        if args.layout == DEFAULT_LAYOUT:
-            experiment_root = DEFAULT_EXPERIMENT_ROOT
-        else:
-            experiment_root = REPO_ROOT / "user_study_demo/partner" / args.layout / "experiments" / "iscs_mep"
-
-    experiment_root = experiment_root.resolve()
-    rollout_dir = (args.rollout_dir or (experiment_root / "rollout_data")).resolve()
-    output_dir = (args.output_dir or (experiment_root / "processed_data")).resolve()
-    evaluation_summary = (args.evaluation_summary or (experiment_root / "original_data" / "evaluation_summary.json")).resolve()
-    return experiment_root, rollout_dir, output_dir, evaluation_summary
+    predictor_root = (args.predictor_root or default_predictor_root(args.layout)).resolve()
+    pool_root = args.pool_root or default_pool_root(args.layout)
+    rollout_dir = (args.rollout_dir or (predictor_root / "rollout_data")).resolve()
+    output_dir = (args.output_dir or (predictor_root / "processed_data")).resolve()
+    evaluation_summary = (args.evaluation_summary or (pool_root / "evaluation_summary.json")).resolve()
+    return predictor_root, rollout_dir, output_dir, evaluation_summary
 
 
 def load_rollout_manifest(rollout_dir: Path) -> list[dict[str, Any]]:
@@ -166,6 +156,22 @@ def build_allowed_checkpoint_set(
                     allowed.add((seed_id, team_id, update_id))
 
     return allowed, best_scores_by_team
+
+
+def check_manifest_scored(manifest: list[dict[str, Any]], evaluation_summary: dict[str, Any], summary_path: Path) -> None:
+    """Raise if a rollout checkpoint has no checkpoint score in the evaluation summary."""
+    scored = {
+        (int(seed_key[4:]), int(team_key), int(item["update"]))
+        for seed_key, team_map in evaluation_summary["teams"].items()
+        if isinstance(team_map, dict) and seed_key.startswith("seed")
+        for team_key, checkpoints in team_map.items()
+        for item in checkpoints
+    }
+    rollout_checkpoints = {(int(e["seed_id"]), int(e["team_id"]), int(e["update_id"])) for e in manifest}
+    missing = sorted(rollout_checkpoints - scored)
+    if missing:
+        names = ", ".join(f"seed{s}/team{t}/upd{u:04d}" for s, t, u in missing)
+        raise ValueError(f"{summary_path} has no score for these rollout checkpoints: {names}")
 
 
 def build_label_map(manifest: list[dict[str, Any]]) -> dict[tuple[int, int], int]:
@@ -574,7 +580,7 @@ def main() -> None:
 
     explicit_selected_agents = None if args.selected_agents is None else tuple(int(v) for v in args.selected_agents)
     feature_names = tuple(str(v) for v in args.features)
-    experiment_root, rollout_dir, output_dir, evaluation_summary_path = resolve_paths(args)
+    predictor_root, rollout_dir, output_dir, evaluation_summary_path = resolve_paths(args)
 
     manifest = load_rollout_manifest(rollout_dir)
     if not manifest:
@@ -586,6 +592,7 @@ def main() -> None:
         evaluation_summary,
         threshold_frac=float(args.score_threshold_frac),
     )
+    check_manifest_scored(manifest, evaluation_summary, evaluation_summary_path)
     manifest = filter_manifest_by_score(manifest, allowed_checkpoints=allowed_checkpoints)
     if not manifest:
         raise RuntimeError("No rollout entries remain after applying checkpoint-score filtering")
@@ -611,7 +618,7 @@ def main() -> None:
             feature_names=feature_names,
         )
 
-    print(f"Experiment root: {repo_relative_str(experiment_root)}")
+    print(f"Predictor root: {repo_relative_str(predictor_root)}")
     print(f"Rollout dir: {repo_relative_str(rollout_dir)}")
     print(f"Output dir: {repo_relative_str(output_dir)}")
     print(f"Evaluation summary: {repo_relative_str(evaluation_summary_path)}\n")

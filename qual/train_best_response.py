@@ -10,11 +10,13 @@ from torch.utils.tensorboard import SummaryWriter
 
 from ctde.core.nets import CentralCritic
 
-from qual.config import make_default_config
+from inf_div.config import default_pool_root
+from inf_div.envs.make_env import resolve_num_players
+from qual.config import DEFAULT_LAYOUT, default_predictor_root, make_default_config
 from qual.core.checkpointing import save_actor_snapshot, save_latest_checkpoint
 from qual.core.latent_policy import LatentConditionedActor
 from qual.core.logging import build_update_message
-from qual.core.partner_pool import build_partner_pool, summarize_partner_pool
+from qual.core.partner_pool import PartnerPool, build_partner_pool, summarize_partner_pool
 from qual.core.paths import write_json
 from qual.core.ppo_update import TargetAgentPPO
 from qual.core.rollout import AdaptationRunner
@@ -25,7 +27,7 @@ from qual.envs.make_env import make_vec_env, spaces_summary
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Phase-3 team adaptation training")
-    parser.add_argument("--layout", type=str, default=None)
+    parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT)
     parser.add_argument("--num-players", type=int, default=None)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--gpu-id", type=int, default=None)
@@ -33,15 +35,32 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--total-steps", type=int, default=None)
     parser.add_argument("--delta", type=int, default=None)
     parser.add_argument("--alpha", type=float, default=None)
-    parser.add_argument("--transformer-run-name", type=str, default=None)
+    parser.add_argument("--pool-root", type=Path, default=None, help="Stage 1 pool. Default: runs/inf_div_pool/<layout>.")
+    parser.add_argument("--predictor-root", type=Path, default=None, help="Predictor folder. Default: runs/predictor/<layout>.")
+    parser.add_argument(
+        "--transformer-run-name",
+        type=str,
+        default=None,
+        help="Predictor run under <predictor-root>/training_runs; required when there is more than one.",
+    )
     return parser.parse_args()
+
+
+def check_pool_covered(partner_pool: PartnerPool, label_names: list[str]) -> None:
+    """Raise if a partner-pool team is not one of the predictor's classes."""
+    pool_teams = {f"seed{s.seed_id}_team{s.team_id}" for s in partner_pool.sets}
+    missing = sorted(pool_teams - set(label_names))
+    if missing:
+        raise ValueError(f"Predictor has no class for these partner-pool teams: {', '.join(missing)}")
 
 
 def main() -> None:
     args = parse_args()
+    pool_root = args.pool_root or default_pool_root(args.layout)
+    predictor_root = args.predictor_root or default_predictor_root(args.layout)
     cfg = make_default_config(
         layout=args.layout,
-        num_players=args.num_players,
+        num_players=resolve_num_players(args.layout, args.num_players),
         seed=args.seed,
         gpu_id=args.gpu_id,
         target_agent_idx=args.target_agent_idx,
@@ -49,6 +68,9 @@ def main() -> None:
         delta=args.delta,
         alpha=args.alpha,
         transformer_run_name=args.transformer_run_name,
+        training_runs_root=predictor_root / "training_runs",
+        evaluation_summary_path=pool_root / "evaluation_summary.json",
+        original_data_root=pool_root,
     )
 
     run_dir = Path(cfg.train.run_dir(cfg.env, cfg.steering))
@@ -73,6 +95,7 @@ def main() -> None:
         target_agent_idx=cfg.train.target_agent_idx,
         num_players=cfg.env.num_players,
     )
+    check_pool_covered(partner_pool, transformer.label_names)
 
     env = make_vec_env(cfg)
     obs_shape, action_dim = spaces_summary(env)

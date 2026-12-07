@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from pprint import pformat
 from typing import Any
@@ -10,14 +11,14 @@ from typing import Any
 
 from qual.core.paths import repo_path
 
-from .config_gamma import make_default_config
+from .config_gamma import DEFAULT_LAYOUT, make_default_config
 from .core.logging import build_gamma_update_message
 from .collect_dataset import make_gamma_vec_env
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train fixed-ego PPO against independent-agent GAMMA partners.")
-    parser.add_argument("--layout", type=str, default=None)
+    parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT)
     parser.add_argument("--num-players", type=int, default=None)
     parser.add_argument("--n-envs", type=int, default=None)
     parser.add_argument("--horizon", type=int, default=None)
@@ -25,13 +26,32 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--ego-agent-idx", type=int, default=None)
     parser.add_argument("--total-steps", type=int, default=None)
-    parser.add_argument("--vae-model-dir", type=Path, required=True)
+    parser.add_argument(
+        "--vae-model-dir",
+        type=Path,
+        default=None,
+        help="VAE run folder; required when runs/gamma/<layout>/vae_runs holds more than one run.",
+    )
     parser.add_argument("--run-root", type=Path, default=None)
     return parser.parse_args()
 
 
 def _read_json(path: str | Path) -> dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def resolve_vae_model_dir(vae_runs_root: Path, vae_model_dir: Path | None) -> Path:
+    """Return vae_model_dir, or the only VAE run under vae_runs_root."""
+    if vae_model_dir is not None:
+        return vae_model_dir
+    root = repo_path(vae_runs_root)
+    runs = sorted(p for p in root.glob("*") if (p / "decoder.pt").is_file())
+    if len(runs) != 1:
+        names = ", ".join(p.name for p in runs) or "none"
+        raise FileNotFoundError(
+            f"Expected exactly one VAE run under {root}, found: {names}. Choose one with --vae-model-dir."
+        )
+    return runs[0]
 
 
 def _load_vae_runtime_info(vae_model_dir: str | Path) -> dict[str, Any]:
@@ -74,10 +94,11 @@ def main() -> None:
     from .core.checkpointing import save_actor_snapshot, save_gamma_checkpoint, write_json
     from .core.rollout import GammaRunner
     from .core.vae_partner import VAEPartner
+    from inf_div.envs.make_env import resolve_num_players
 
     cfg = make_default_config(
         layout=args.layout,
-        num_players=args.num_players,
+        num_players=resolve_num_players(args.layout, args.num_players),
         n_envs=args.n_envs,
         horizon=args.horizon,
         gpu_id=args.gpu_id,
@@ -87,10 +108,10 @@ def main() -> None:
         vae_model_dir=args.vae_model_dir,
     )
     if args.run_root is not None:
-        from dataclasses import replace
-
         cfg = replace(cfg, train=replace(cfg.train, run_root=args.run_root))
         cfg.validate()
+    vae_model_dir = resolve_vae_model_dir(cfg.vae.run_root, cfg.train.vae_model_dir)
+    cfg = replace(cfg, train=replace(cfg.train, vae_model_dir=vae_model_dir))
 
     vae_info = _load_vae_runtime_info(cfg.train.vae_model_dir)
 

@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import json
 import random
-import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,16 +13,8 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
+from qual.config import DEFAULT_LAYOUT, default_predictor_root
 from qual.predictor.transformer_classifier import TransformerClassifier
-
-# NEED TO CHANGE LAYOUT in both DATA_DIR before RUN
-DEFAULT_DATA_DIR = REPO_ROOT / "user_study_demo/partner/forced_coordination/experiments/iscs_mep/processed_data"
-DEFAULT_RUNS_DIR = REPO_ROOT / "user_study_demo/partner/forced_coordination/experiments/iscs_mep/training_runs"
 
 
 @dataclass
@@ -52,10 +43,12 @@ class SequenceDataset(Dataset[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]):
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train a transformer classifier for team-ID prediction.")
-    parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="Processed dataset directory.")
-    parser.add_argument("--runs-dir", type=Path, default=DEFAULT_RUNS_DIR, help="Output directory for training runs.")
+    parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT, help="Layout name; selects the default predictor folder.")
+    parser.add_argument("--predictor-root", type=Path, default=None, help="Predictor folder. Default: runs/predictor/<layout>.")
+    parser.add_argument("--data-dir", type=Path, default=None, help="Processed dataset directory. Default: <predictor-root>/processed_data.")
+    parser.add_argument("--runs-dir", type=Path, default=None, help="Output directory for training runs. Default: <predictor-root>/training_runs.")
     parser.add_argument("--run-name", type=str, default=None, help="Optional explicit run name.")
-    parser.add_argument("--seed", type=int, default=12345, help="Random seed.")
+    parser.add_argument("--seed", type=int, default=1, help="Random seed.")
     parser.add_argument("--batch-size", type=int, default=256, help="Batch size.")
     parser.add_argument("--epochs", type=int, default=500, help="Maximum number of epochs.")
     parser.add_argument("--lr", type=float, default=1e-3, help="Learning rate.")
@@ -68,6 +61,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dim-feedforward", type=int, default=128, help="Transformer FFN dimension.")
     parser.add_argument("--dropout", type=float, default=0.1, help="Dropout rate.")
     return parser.parse_args()
+
+
+def resolve_dirs(args: argparse.Namespace) -> None:
+    """Fill --data-dir and --runs-dir from --predictor-root when they are not given."""
+    predictor_root = args.predictor_root or default_predictor_root(args.layout)
+    args.data_dir = args.data_dir or predictor_root / "processed_data"
+    args.runs_dir = args.runs_dir or predictor_root / "training_runs"
 
 
 def set_random_seed(seed: int) -> None:
@@ -89,6 +89,13 @@ def load_split(path: Path) -> SplitData:
             feature_names=[str(v) for v in data["feature_names"].tolist()],
             max_seq_len=int(data["max_seq_len"]),
         )
+
+
+def check_label_names(train: SplitData, others: dict[str, SplitData]) -> None:
+    """Raise if a split's label_names differ from the training split's."""
+    for name, split in others.items():
+        if split.label_names != train.label_names:
+            raise ValueError(f"{name} label_names {split.label_names} differ from train label_names {train.label_names}")
 
 
 def print_dataset_stats(name: str, split: SplitData) -> None:
@@ -234,6 +241,7 @@ def build_run_dir(args: argparse.Namespace) -> Path:
 
 def main() -> None:
     args = parse_args()
+    resolve_dirs(args)
     set_random_seed(int(args.seed))
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -242,6 +250,7 @@ def main() -> None:
     train_split = load_split(args.data_dir / "train.npz")
     val_split = load_split(args.data_dir / "val.npz")
     test_split = load_split(args.data_dir / "test.npz")
+    check_label_names(train_split, {"val": val_split, "test": test_split})
 
     print_dataset_stats("train", train_split)
     print_dataset_stats("val", val_split)

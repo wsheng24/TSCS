@@ -4,17 +4,16 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Optional
 
+from inf_div.config import default_pool_root
+from qual.config import MEP_RUN_PREFIX
 
-DEFAULT_LAYOUT = "forced_coordination"
+
+DEFAULT_LAYOUT = "pipeline_three_agents"
 DEFAULT_NUM_PLAYERS = 3
 DEFAULT_EGO_AGENT_IDX = 0
 DEFAULT_GENERATED_AGENT_INDICES = None
-DEFAULT_ORIGINAL_DATA_ROOT = (
-    Path("user_study_demo/partner") / DEFAULT_LAYOUT / "experiments/mep/original_data"
-)
-DEFAULT_GAMMA_EXPERIMENT_ROOT = (
-    Path("user_study_demo/partner") / DEFAULT_LAYOUT / "experiments/gamma"
-)
+DEFAULT_ORIGINAL_DATA_ROOT = default_pool_root(DEFAULT_LAYOUT, MEP_RUN_PREFIX)
+DEFAULT_GAMMA_EXPERIMENT_ROOT = Path("runs") / "gamma" / DEFAULT_LAYOUT
 DEFAULT_DATASET_PATH = DEFAULT_GAMMA_EXPERIMENT_ROOT / "dataset/dataset.hdf5"
 
 
@@ -48,7 +47,7 @@ class EnvConfig:
 class DatasetConfig:
     original_data_root: Path = DEFAULT_ORIGINAL_DATA_ROOT
     dataset_path: Path = DEFAULT_DATASET_PATH
-    split_rule: str = "heldout_seed"
+    split_rule: str = "random_group"
     split_seed: int = 0
     test_seed_ids: tuple[int, ...] = (6,)
     train_group_limit: Optional[int] = None
@@ -144,7 +143,7 @@ class PPOConfig:
 
 @dataclass(frozen=True)
 class GammaTrainConfig:
-    seed: int = 0
+    seed: int = 1
     total_steps: int = 30_015_488
     ego_agent_idx: int = DEFAULT_EGO_AGENT_IDX
     generated_agent_indices: Optional[tuple[int, ...]] = DEFAULT_GENERATED_AGENT_INDICES
@@ -262,8 +261,8 @@ def make_default_config(
         gpu_id=EnvConfig.gpu_id if gpu_id is None else gpu_id,
     )
 
-    default_original = Path("user_study_demo/partner") / env_layout / "experiments/mep/original_data"
-    default_gamma_root = Path("user_study_demo/partner") / env_layout / "experiments/gamma"
+    default_original = default_pool_root(env_layout, MEP_RUN_PREFIX)
+    default_gamma_root = Path("runs") / "gamma" / env_layout
     default_dataset = default_gamma_root / "dataset/dataset.hdf5"
     dataset = DatasetConfig(
         original_data_root=default_original if original_data_root is None else original_data_root,

@@ -14,7 +14,7 @@ import torch
 from envs.overcooked_env import OvercookedMadrona
 from ctde.core.actor_wrapper import load_ctde_actor_policy
 
-from .config import DEFAULT_LAYOUT
+from .config import DEFAULT_LAYOUT, DEFAULT_RUN_PREFIX, default_pool_root
 from .envs.make_env import check_layout_players
 
 
@@ -286,10 +286,11 @@ def main() -> None:
     parser.add_argument(
         "--root",
         type=Path,
-        required=True,
-        help="Directory containing either seed*/ folders or teamX_actorY_updZZZZ.pt files.",
+        default=None,
+        help="Directory containing either seed*/ folders or teamX_actorY_updZZZZ.pt files. Default: runs/<run-prefix>_pool/<layout>.",
     )
     parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT, help="Overcooked layout.")
+    parser.add_argument("--run-prefix", type=str, default=DEFAULT_RUN_PREFIX, help="Run folder prefix for the default --root.")
     parser.add_argument("--time", type=int, default=80, help="Seconds per run. 1 second = 5 environment steps.")
     parser.add_argument("--seed", type=int, default=1, help="Base seed for reproducible evaluation.")
     parser.add_argument(
@@ -300,7 +301,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    root = args.root.resolve()
+    root = (args.root or default_pool_root(args.layout, args.run_prefix)).resolve()
     seed_roots = discover_seed_checkpoint_roots(root)
     all_results: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
     best_by_team: list[dict[str, Any]] = []

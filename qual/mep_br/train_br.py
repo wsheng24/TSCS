@@ -9,12 +9,13 @@ import torch
 from torch.utils.tensorboard import SummaryWriter
 
 from ctde.core.nets import CentralCritic
+from inf_div.envs.make_env import resolve_num_players
 
 from qual.core.paths import write_json
 from qual.core.ppo_update import TargetAgentPPO
 from qual.envs.make_env import make_vec_env, spaces_summary
 
-from .config_br import make_default_config
+from .config_br import DEFAULT_LAYOUT, make_default_config
 from .core.checkpointing import save_actor_snapshot, save_latest_checkpoint
 from .core.logging import build_update_message
 from qual.core.partner_pool import build_partner_pool, summarize_partner_pool
@@ -24,13 +25,13 @@ from .core.rollout import BRRunner
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Plain PPO best-response training against frozen MEP partners")
-    parser.add_argument("--layout", type=str, default=None)
+    parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT)
     parser.add_argument("--num-players", type=int, default=None)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--gpu-id", type=int, default=None)
     parser.add_argument("--target-agent-idx", type=int, default=None)
     parser.add_argument("--total-steps", type=int, default=None)
-    parser.add_argument("--original-data-root", type=Path, default=None)
+    parser.add_argument("--pool-root", type=Path, default=None, help="MEP-only pool. Default: runs/mep_pool/<layout>.")
     return parser.parse_args()
 
 
@@ -38,12 +39,12 @@ def main() -> None:
     args = parse_args()
     cfg = make_default_config(
         layout=args.layout,
-        num_players=args.num_players,
+        num_players=resolve_num_players(args.layout, args.num_players),
         seed=args.seed,
         gpu_id=args.gpu_id,
         target_agent_idx=args.target_agent_idx,
         total_steps=args.total_steps,
-        original_data_root=args.original_data_root,
+        original_data_root=args.pool_root,
     )
 
     run_dir = Path(cfg.train.run_dir(cfg.env))

@@ -7,13 +7,13 @@ from pprint import pformat
 
 from qual.core.paths import repo_path
 
-from .config_gamma import make_default_config
+from .config_gamma import DEFAULT_LAYOUT, make_default_config
 from .core.logging import build_vae_epoch_message
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train independent-agent GAMMA VAE.")
-    parser.add_argument("--layout", type=str, default=None)
+    parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT)
     parser.add_argument("--num-players", type=int, default=None)
     parser.add_argument("--horizon", type=int, default=None)
     parser.add_argument("--gpu-id", type=int, default=None)
@@ -71,10 +71,11 @@ def main() -> None:
     from .core.hdf5_dataset import GammaHDF5Dataset
     from .core.vae_model import GammaVAE
     from .core.vae_trainer import GammaVAETrainer
+    from inf_div.envs.make_env import resolve_num_players
 
     cfg = make_default_config(
         layout=args.layout,
-        num_players=args.num_players,
+        num_players=resolve_num_players(args.layout, args.num_players),
         horizon=args.horizon,
         gpu_id=args.gpu_id,
         seed=args.seed,

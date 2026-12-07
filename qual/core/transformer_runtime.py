@@ -18,7 +18,7 @@ class FrozenTransformerBundle:
     model: TransformerClassifier
     checkpoint_path: Path
     label_names: list[str]
-    quality_scores: torch.Tensor
+    quality_scores: torch.Tensor | None
     selected_agents: list[int]
     feature_names: list[str]
     max_seq_len: int
@@ -29,7 +29,8 @@ class FrozenTransformerBundle:
 
     def to(self, device: torch.device | str) -> "FrozenTransformerBundle":
         self.model.to(device)
-        self.quality_scores = self.quality_scores.to(device)
+        if self.quality_scores is not None:
+            self.quality_scores = self.quality_scores.to(device)
         return self
 
     @torch.no_grad()
@@ -38,6 +39,11 @@ class FrozenTransformerBundle:
         posterior = torch.softmax(logits, dim=-1)
         quality = posterior @ self.quality_scores
         return logits, embedding, posterior, quality
+
+    @torch.no_grad()
+    def embed(self, x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+        """Return the predictor embedding only, without computing Q."""
+        return self.model(x, mask)[1]
 
     def metadata_dict(self) -> dict[str, Any]:
         return {
@@ -75,17 +81,6 @@ def _load_quality_score_map(evaluation_summary_path: Path) -> dict[str, float]:
     return quality_by_label
 
 
-def _score_run_dir(run_dir: Path) -> float:
-    metrics_path = run_dir / "metrics.json"
-    if metrics_path.is_file():
-        try:
-            payload = json.loads(metrics_path.read_text(encoding="utf-8"))
-            return float(payload.get("best_val_accuracy", float("-inf")))
-        except Exception:
-            pass
-    return float("-inf")
-
-
 def resolve_transformer_checkpoint(training_runs_root: str | Path, run_name: str | None, checkpoint_name: str) -> Path:
     root = repo_path(training_runs_root)
     if not root.is_dir():
@@ -98,13 +93,27 @@ def resolve_transformer_checkpoint(training_runs_root: str | Path, run_name: str
         return checkpoint_path.resolve()
 
     run_dirs = [p for p in sorted(root.iterdir()) if p.is_dir() and (p / checkpoint_name).is_file()]
-    if not run_dirs:
-        raise FileNotFoundError(f"No transformer runs with {checkpoint_name} found under {root}")
-    if len(run_dirs) == 1:
-        return (run_dirs[0] / checkpoint_name).resolve()
+    if len(run_dirs) != 1:
+        names = ", ".join(p.name for p in run_dirs) or "none"
+        raise FileNotFoundError(
+            f"Expected exactly one predictor run with {checkpoint_name} under {root}, found: {names}. "
+            "Choose one with --transformer-run-name (train_best_response) or --run-name (evaluate_team_id_transformer)."
+        )
+    return (run_dirs[0] / checkpoint_name).resolve()
 
-    best_dir = max(run_dirs, key=_score_run_dir)
-    return (best_dir / checkpoint_name).resolve()
+
+def _quality_scores(evaluation_summary_path: str | Path, label_names: list[str]) -> torch.Tensor:
+    """Return each predictor class's quality score from the evaluation summary, in class order."""
+    evaluation_summary = repo_path(evaluation_summary_path)
+    if not evaluation_summary.is_file():
+        raise FileNotFoundError(f"evaluation summary not found: {evaluation_summary}")
+    quality_by_label = _load_quality_score_map(evaluation_summary)
+    missing = [label for label in label_names if label not in quality_by_label]
+    if missing:
+        raise ValueError(
+            f"evaluation summary missing quality scores for transformer labels: {missing[:5]}"
+        )
+    return torch.tensor([quality_by_label[label] for label in label_names], dtype=torch.float32)
 
 
 def load_frozen_transformer_bundle(
@@ -112,13 +121,10 @@ def load_frozen_transformer_bundle(
     training_runs_root: str | Path,
     run_name: str | None,
     checkpoint_name: str,
-    evaluation_summary_path: str | Path,
+    evaluation_summary_path: str | Path | None,
     device: torch.device | str = "cpu",
 ) -> FrozenTransformerBundle:
     checkpoint_path = resolve_transformer_checkpoint(training_runs_root, run_name, checkpoint_name)
-    evaluation_summary = repo_path(evaluation_summary_path)
-    if not evaluation_summary.is_file():
-        raise FileNotFoundError(f"evaluation summary not found: {evaluation_summary}")
 
     checkpoint = _load_checkpoint_cross_platform(checkpoint_path)
     label_names = [str(v) for v in checkpoint["label_names"]]
@@ -144,13 +150,7 @@ def load_frozen_transformer_bundle(
     for param in model.parameters():
         param.requires_grad_(False)
 
-    quality_by_label = _load_quality_score_map(evaluation_summary)
-    missing = [label for label in label_names if label not in quality_by_label]
-    if missing:
-        raise ValueError(
-            f"evaluation summary missing quality scores for transformer labels: {missing[:5]}"
-        )
-    quality_scores = torch.tensor([quality_by_label[label] for label in label_names], dtype=torch.float32)
+    quality_scores = None if evaluation_summary_path is None else _quality_scores(evaluation_summary_path, label_names)
 
     bundle = FrozenTransformerBundle(
         model=model,

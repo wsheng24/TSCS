@@ -14,7 +14,7 @@ import numpy as np
 
 from qual.core.paths import repo_path
 
-from .config_gamma import Config, make_default_config
+from .config_gamma import DEFAULT_LAYOUT, Config, make_default_config
 
 
 SEED_DIR_RE = re.compile(r"^seed(?P<seed>\d+)$")
@@ -35,13 +35,13 @@ class TeamCheckpointGroup:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Collect independent-agent GAMMA VAE trajectories.")
-    parser.add_argument("--layout", type=str, default=None)
+    parser.add_argument("--layout", type=str, default=DEFAULT_LAYOUT)
     parser.add_argument("--num-players", type=int, default=None)
     parser.add_argument("--n-envs", type=int, default=None)
     parser.add_argument("--horizon", type=int, default=None)
     parser.add_argument("--gpu-id", type=int, default=None)
     parser.add_argument("--seed", type=int, default=None)
-    parser.add_argument("--original-data-root", type=Path, default=None)
+    parser.add_argument("--pool-root", type=Path, default=None, help="MEP-only pool. Default: runs/mep_pool/<layout>.")
     parser.add_argument("--dataset-path", type=Path, default=None)
     parser.add_argument("--split-rule", type=str, default=None, choices=["heldout_seed", "random_group"])
     parser.add_argument("--split-seed", type=int, default=None)
@@ -510,14 +510,16 @@ def collect_dataset(
 
 def main() -> None:
     args = parse_args()
+    from inf_div.envs.make_env import resolve_num_players
+
     cfg = make_default_config(
         layout=args.layout,
-        num_players=args.num_players,
+        num_players=resolve_num_players(args.layout, args.num_players),
         n_envs=args.n_envs,
         horizon=args.horizon,
         gpu_id=args.gpu_id,
         seed=args.seed,
-        original_data_root=args.original_data_root,
+        original_data_root=args.pool_root,
         dataset_path=args.dataset_path,
         split_rule=args.split_rule,
         split_seed=args.split_seed,
