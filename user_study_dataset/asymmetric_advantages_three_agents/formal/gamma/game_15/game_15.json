@@ -1,0 +1,4433 @@
+{
+  "metadata": {
+    "mode": "formal",
+    "game_id": "game_15",
+    "layout": "asymmetric_advantages_three_agents",
+    "n_players": 3,
+    "step_budget": 400,
+    "controllers": {
+      "1": "GAMMA",
+      "2": "Human",
+      "3": "Human"
+    },
+    "controller_display": {
+      "1": "GAMMA",
+      "2": "Human",
+      "3": "Human"
+    },
+    "public_controllers": {
+      "1": "AI",
+      "2": "Human",
+      "3": "Human"
+    },
+    "human_players": [
+      2,
+      3
+    ],
+    "ai_players": {
+      "1": "GAMMA"
+    }
+  },
+  "steps": [
+    {
+      "step": 1,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 2,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 3,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 4,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 5,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 6,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 7,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 8,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 9,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 10,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 11,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 12,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 13,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 14,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 15,
+      "actions_by_player": {
+        "1": "north",
+        "2": "south",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 0.0,
+      "done": false
+    },
+    {
+      "step": 16,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 3.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 17,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 18,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 19,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 20,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 21,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 22,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 23,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 24,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 25,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 26,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 3.0,
+      "done": false
+    },
+    {
+      "step": 27,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 3.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 28,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 29,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 30,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 31,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 32,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 33,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 34,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 35,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 36,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 37,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 6.0,
+      "done": false
+    },
+    {
+      "step": 38,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 3.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 39,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 40,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 41,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 42,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 43,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 44,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 45,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 46,
+      "actions_by_player": {
+        "1": "west",
+        "2": "north",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 47,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 48,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 49,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 50,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 51,
+      "actions_by_player": {
+        "1": "west",
+        "2": "south",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 52,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 53,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 54,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 55,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 56,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 57,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 58,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 59,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 60,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 61,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 62,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 63,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 64,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 65,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 9.0,
+      "done": false
+    },
+    {
+      "step": 66,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "west"
+      },
+      "reward": 5.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 67,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 68,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 69,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 70,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "north",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 71,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 72,
+      "actions_by_player": {
+        "1": "north",
+        "2": "north",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 73,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 74,
+      "actions_by_player": {
+        "1": "south",
+        "2": "north",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 75,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 76,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 77,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 78,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 79,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 80,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 81,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 82,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 83,
+      "actions_by_player": {
+        "1": "north",
+        "2": "south",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 14.0,
+      "done": false
+    },
+    {
+      "step": 84,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 3.0,
+      "total_score": 17.0,
+      "done": false
+    },
+    {
+      "step": 85,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 17.0,
+      "done": false
+    },
+    {
+      "step": 86,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 17.0,
+      "done": false
+    },
+    {
+      "step": 87,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 17.0,
+      "done": false
+    },
+    {
+      "step": 88,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 17.0,
+      "done": false
+    },
+    {
+      "step": 89,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 17.0,
+      "done": false
+    },
+    {
+      "step": 90,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 17.0,
+      "done": false
+    },
+    {
+      "step": 91,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 17.0,
+      "done": false
+    },
+    {
+      "step": 92,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "north"
+      },
+      "reward": 3.0,
+      "total_score": 20.0,
+      "done": false
+    },
+    {
+      "step": 93,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "north",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 20.0,
+      "done": false
+    },
+    {
+      "step": 94,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 20.0,
+      "done": false
+    },
+    {
+      "step": 95,
+      "actions_by_player": {
+        "1": "south",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 20.0,
+      "done": false
+    },
+    {
+      "step": 96,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "north"
+      },
+      "reward": 3.0,
+      "total_score": 23.0,
+      "done": false
+    },
+    {
+      "step": 97,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 20.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 98,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 99,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 100,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 101,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 102,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 103,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 104,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "north",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 105,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 106,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 107,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 108,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 109,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 110,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 111,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 112,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 113,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 114,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "north",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 115,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 116,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 117,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 118,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 119,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 120,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 43.0,
+      "done": false
+    },
+    {
+      "step": 121,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 5.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 122,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 123,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 124,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 125,
+      "actions_by_player": {
+        "1": "east",
+        "2": "north",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 126,
+      "actions_by_player": {
+        "1": "west",
+        "2": "stay",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 127,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "stay",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 128,
+      "actions_by_player": {
+        "1": "south",
+        "2": "stay",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 129,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 130,
+      "actions_by_player": {
+        "1": "west",
+        "2": "south",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 131,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 132,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 133,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 134,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 135,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 136,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 137,
+      "actions_by_player": {
+        "1": "south",
+        "2": "south",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 48.0,
+      "done": false
+    },
+    {
+      "step": 138,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 3.0,
+      "total_score": 51.0,
+      "done": false
+    },
+    {
+      "step": 139,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 51.0,
+      "done": false
+    },
+    {
+      "step": 140,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 51.0,
+      "done": false
+    },
+    {
+      "step": 141,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 51.0,
+      "done": false
+    },
+    {
+      "step": 142,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 20.0,
+      "total_score": 71.0,
+      "done": false
+    },
+    {
+      "step": 143,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 71.0,
+      "done": false
+    },
+    {
+      "step": 144,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 3.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 145,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 146,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 147,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 148,
+      "actions_by_player": {
+        "1": "west",
+        "2": "north",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 149,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 150,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 151,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 152,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 153,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 154,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 155,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 156,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 157,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 158,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 159,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 74.0,
+      "done": false
+    },
+    {
+      "step": 160,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 3.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 161,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 162,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 163,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 164,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 165,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 166,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "stay",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 167,
+      "actions_by_player": {
+        "1": "north",
+        "2": "stay",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 168,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "stay",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 169,
+      "actions_by_player": {
+        "1": "west",
+        "2": "stay",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 170,
+      "actions_by_player": {
+        "1": "east",
+        "2": "stay",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 171,
+      "actions_by_player": {
+        "1": "south",
+        "2": "stay",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 172,
+      "actions_by_player": {
+        "1": "north",
+        "2": "stay",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 173,
+      "actions_by_player": {
+        "1": "west",
+        "2": "stay",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 174,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "stay",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 175,
+      "actions_by_player": {
+        "1": "south",
+        "2": "stay",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 176,
+      "actions_by_player": {
+        "1": "north",
+        "2": "stay",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 177,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 178,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 179,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 180,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 181,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 182,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 183,
+      "actions_by_player": {
+        "1": "south",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 77.0,
+      "done": false
+    },
+    {
+      "step": 184,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 5.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 185,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 186,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 187,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 188,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 189,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 190,
+      "actions_by_player": {
+        "1": "south",
+        "2": "north",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 191,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 192,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 193,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 194,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 82.0,
+      "done": false
+    },
+    {
+      "step": 195,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 20.0,
+      "total_score": 102.0,
+      "done": false
+    },
+    {
+      "step": 196,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 102.0,
+      "done": false
+    },
+    {
+      "step": 197,
+      "actions_by_player": {
+        "1": "east",
+        "2": "north",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 102.0,
+      "done": false
+    },
+    {
+      "step": 198,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 102.0,
+      "done": false
+    },
+    {
+      "step": 199,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 102.0,
+      "done": false
+    },
+    {
+      "step": 200,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 3.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 201,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 202,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 203,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 204,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 205,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 206,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 207,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 208,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 209,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 210,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 105.0,
+      "done": false
+    },
+    {
+      "step": 211,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "west"
+      },
+      "reward": 3.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 212,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 213,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 214,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 215,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 216,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 217,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 218,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 219,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 220,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 221,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 108.0,
+      "done": false
+    },
+    {
+      "step": 222,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "west"
+      },
+      "reward": 3.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 223,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 224,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 225,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 226,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 227,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 228,
+      "actions_by_player": {
+        "1": "south",
+        "2": "north",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 229,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 230,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 231,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 232,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 233,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 234,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 235,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 236,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "north",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 237,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 238,
+      "actions_by_player": {
+        "1": "north",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 239,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 240,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 241,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 242,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 243,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 244,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 111.0,
+      "done": false
+    },
+    {
+      "step": 245,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 5.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 246,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 247,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 248,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 249,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 250,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 251,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 252,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 253,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 254,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 255,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 256,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 257,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 116.0,
+      "done": false
+    },
+    {
+      "step": 258,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 3.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 259,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 260,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 261,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 262,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 263,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 264,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 265,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 266,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 267,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 268,
+      "actions_by_player": {
+        "1": "west",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 119.0,
+      "done": false
+    },
+    {
+      "step": 269,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 3.0,
+      "total_score": 122.0,
+      "done": false
+    },
+    {
+      "step": 270,
+      "actions_by_player": {
+        "1": "east",
+        "2": "north",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 122.0,
+      "done": false
+    },
+    {
+      "step": 271,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 122.0,
+      "done": false
+    },
+    {
+      "step": 272,
+      "actions_by_player": {
+        "1": "north",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 122.0,
+      "done": false
+    },
+    {
+      "step": 273,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 23.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 274,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 275,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 276,
+      "actions_by_player": {
+        "1": "south",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 277,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 278,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 279,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 280,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 281,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 282,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 283,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 284,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 285,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 286,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 287,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 288,
+      "actions_by_player": {
+        "1": "south",
+        "2": "south",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 289,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 290,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 291,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 292,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 293,
+      "actions_by_player": {
+        "1": "north",
+        "2": "south",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 294,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 295,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 296,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 297,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 298,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 299,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 145.0,
+      "done": false
+    },
+    {
+      "step": 300,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 5.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 301,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 302,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 303,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 304,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 305,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 306,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 307,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 308,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 309,
+      "actions_by_player": {
+        "1": "south",
+        "2": "south",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 310,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 311,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 312,
+      "actions_by_player": {
+        "1": "east",
+        "2": "south",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 150.0,
+      "done": false
+    },
+    {
+      "step": 313,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 3.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 314,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 315,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 316,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 317,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 318,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 319,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 320,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 321,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 322,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 323,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 153.0,
+      "done": false
+    },
+    {
+      "step": 324,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 3.0,
+      "total_score": 156.0,
+      "done": false
+    },
+    {
+      "step": 325,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 156.0,
+      "done": false
+    },
+    {
+      "step": 326,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 156.0,
+      "done": false
+    },
+    {
+      "step": 327,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 20.0,
+      "total_score": 176.0,
+      "done": false
+    },
+    {
+      "step": 328,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 176.0,
+      "done": false
+    },
+    {
+      "step": 329,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 176.0,
+      "done": false
+    },
+    {
+      "step": 330,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 176.0,
+      "done": false
+    },
+    {
+      "step": 331,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 176.0,
+      "done": false
+    },
+    {
+      "step": 332,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 176.0,
+      "done": false
+    },
+    {
+      "step": 333,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 176.0,
+      "done": false
+    },
+    {
+      "step": 334,
+      "actions_by_player": {
+        "1": "west",
+        "2": "south",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 176.0,
+      "done": false
+    },
+    {
+      "step": 335,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 3.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 336,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 337,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 338,
+      "actions_by_player": {
+        "1": "south",
+        "2": "south",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 339,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 340,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 341,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 342,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 343,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 344,
+      "actions_by_player": {
+        "1": "east",
+        "2": "north",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 345,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 346,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 347,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 348,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 349,
+      "actions_by_player": {
+        "1": "west",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 350,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 351,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 352,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 353,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 354,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 355,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 356,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 357,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 358,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 359,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 360,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 361,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 179.0,
+      "done": false
+    },
+    {
+      "step": 362,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 5.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 363,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 364,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 365,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 366,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 367,
+      "actions_by_player": {
+        "1": "west",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 368,
+      "actions_by_player": {
+        "1": "west",
+        "2": "north",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 369,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 370,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 371,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 372,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 373,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 374,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 375,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 376,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 377,
+      "actions_by_player": {
+        "1": "west",
+        "2": "east",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 184.0,
+      "done": false
+    },
+    {
+      "step": 378,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "west"
+      },
+      "reward": 3.0,
+      "total_score": 187.0,
+      "done": false
+    },
+    {
+      "step": 379,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 187.0,
+      "done": false
+    },
+    {
+      "step": 380,
+      "actions_by_player": {
+        "1": "north",
+        "2": "interact",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 187.0,
+      "done": false
+    },
+    {
+      "step": 381,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 187.0,
+      "done": false
+    },
+    {
+      "step": 382,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "west"
+      },
+      "reward": 0.0,
+      "total_score": 187.0,
+      "done": false
+    },
+    {
+      "step": 383,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 187.0,
+      "done": false
+    },
+    {
+      "step": 384,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "west",
+        "3": "south"
+      },
+      "reward": 0.0,
+      "total_score": 187.0,
+      "done": false
+    },
+    {
+      "step": 385,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 187.0,
+      "done": false
+    },
+    {
+      "step": 386,
+      "actions_by_player": {
+        "1": "east",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 3.0,
+      "total_score": 190.0,
+      "done": false
+    },
+    {
+      "step": 387,
+      "actions_by_player": {
+        "1": "south",
+        "2": "north",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 190.0,
+      "done": false
+    },
+    {
+      "step": 388,
+      "actions_by_player": {
+        "1": "south",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 190.0,
+      "done": false
+    },
+    {
+      "step": 389,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "south",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 190.0,
+      "done": false
+    },
+    {
+      "step": 390,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 3.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 391,
+      "actions_by_player": {
+        "1": "south",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 392,
+      "actions_by_player": {
+        "1": "east",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 393,
+      "actions_by_player": {
+        "1": "north",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 394,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "east",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 395,
+      "actions_by_player": {
+        "1": "stay",
+        "2": "interact",
+        "3": "stay"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 396,
+      "actions_by_player": {
+        "1": "east",
+        "2": "west",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 397,
+      "actions_by_player": {
+        "1": "south",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 398,
+      "actions_by_player": {
+        "1": "north",
+        "2": "west",
+        "3": "north"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 399,
+      "actions_by_player": {
+        "1": "interact",
+        "2": "west",
+        "3": "east"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": false
+    },
+    {
+      "step": 400,
+      "actions_by_player": {
+        "1": "south",
+        "2": "south",
+        "3": "interact"
+      },
+      "reward": 0.0,
+      "total_score": 193.0,
+      "done": true
+    }
+  ]
+}
