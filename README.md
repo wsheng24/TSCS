@@ -93,14 +93,7 @@ records who played and the actions, reward, and score at each step.
 
 ## Citation
 
-```bibtex
-@inproceedings{sheng2027tscs,
-  title     = {Learning Zero-Shot Coordination via a Scalable Two-Stage Coordination Shaping Framework},
-  author    = {Sheng, Wei and Paleja, Rohan},
-  booktitle = {Proceedings of the 41st AAAI Conference on Artificial Intelligence (AAAI-27)},
-  year      = {2027}
-}
-```
+Coming soon.
 
 ## Acknowledgements
 
