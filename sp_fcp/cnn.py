@@ -1,4 +1,4 @@
-# minimal_sp_sb3/cnn.py
+# sp_fcp/cnn.py
 from __future__ import annotations
 import numpy as np
 import torch as th
@@ -30,9 +30,9 @@ class SmallOvercookedCNN(BaseFeaturesExtractor):
     - If obs is already NCHW (e.g., after an external transpose wrapper), we skip permutation.
 
     Light per-channel scaling (to [0,1]) is applied for a few non-binary channels:
-      shift+6,7  : onions/tomatoes in pot        ∈ [0..3]   -> /3
-      shift+8,9  : onions/tomatoes in soup/hand  ∈ [0..3]   -> /3
-      shift+10   : pot timer                     ∈ [0..20]  -> /20
+      shift+6,7  : onions/tomatoes in pot        in [0..3]  -> /3
+      shift+8,9  : onions/tomatoes in soup/hand  in [0..3]  -> /3
+      shift+10   : pot timer                     in [0..20] -> /20
     where shift = 5 * num_players and C = 5*num_players + 16.
 
     Architecture (stable):
@@ -167,7 +167,7 @@ class VecTransposeObs(VecEnvWrapper):
     """
     Compatibility shim to avoid double-transpose mistakes.
     This wrapper does NOT transpose. It exists so that older imports
-    `from minimal_sp_sb3.cnn import VecTransposeObs` keep working.
+    `from sp_fcp.cnn import VecTransposeObs` keep working.
 
     If you truly need a transpose wrapper for other experiments, implement it elsewhere.
     """
@@ -179,7 +179,7 @@ class VecTransposeObs(VecEnvWrapper):
         # Keep the same space (no transpose)
         self.observation_space = old_space
         warnings.warn(
-            "VecTransposeObs in minimal_sp_sb3.cnn is a NO-OP to prevent double-transpose. "
+            "VecTransposeObs in sp_fcp.cnn is a NO-OP to prevent double-transpose. "
             "Do not wrap the env when using SmallOvercookedCNN.",
             stacklevel=2,
         )

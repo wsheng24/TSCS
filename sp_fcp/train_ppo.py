@@ -1,7 +1,8 @@
-# minimal_sp_sb3/train_ppo.py
+# sp_fcp/train_ppo.py
 from __future__ import annotations
 import os
 import argparse
+from pathlib import Path
 import numpy as np
 import torch
 
@@ -31,6 +32,9 @@ from sp_fcp.cnn import SmallOvercookedCNN, VecTransposeObs
 from sp_fcp.partner_policy import RandomPartner, PolicyPartner
 from sp_fcp.mep import FrozenPopulationPool, PPOWithMEP, MEPBonusCallback, RolloutMEPBonusCallback
 from sp_fcp.utils import generate_prune_masks, apply_prune_mask
+from sp_fcp.build_sp_pool import DEFAULT_POOL_ROOT, DEFAULT_RUNS_ROOT, sp_run_name
+from inf_div.config import DEFAULT_LAYOUT
+from inf_div.envs.make_env import resolve_num_players
 
 # MODEL_ZIP = "runs/test2_mlp_1M/ppo_ego_sp.zip"
 MODEL_ZIP = "runs/open_room_mlp_strongteam_1M/ppo_ego_sp.zip"
@@ -71,43 +75,67 @@ def make_env(layout: str, num_players: int, ego_id: int, use_env_cpu: bool, gpu_
     return thunk
 
 
+def pick_device(gpu_id: int) -> torch.device:
+    """Return cuda:<gpu_id> if CUDA is available, otherwise CPU (the Stage 1 rule)."""
+    return torch.device(f"cuda:{gpu_id}" if torch.cuda.is_available() else "cpu")
+
+
+def default_run_dir(env_backend: str, layout: str, ego_id: int, seed: int) -> str:
+    """Return the default run folder for a backend; backends other than SP and FCP keep runs/sb3_sp."""
+    if env_backend == "selfplay_vec":
+        return (DEFAULT_RUNS_ROOT / sp_run_name(layout, seed)).as_posix()
+    if env_backend == "fcp_vec":
+        return (DEFAULT_RUNS_ROOT / f"fcp_{layout}_ego{ego_id}_seed{seed}").as_posix()
+    return "runs/sb3_sp"
+
+
+def default_pool_manifest(pool_root: str, layout: str) -> str:
+    """Return the FCP pool manifest path <pool_root>/<layout>/manifest.json."""
+    return (Path(pool_root) / layout / "manifest.json").as_posix()
+
+
 def main():
     p = argparse.ArgumentParser()
     
     # Basic shared params
-    p.add_argument("--layout", default="simple")
-    p.add_argument("--num-players", type=int, default=2)
+    p.add_argument("--layout", default=DEFAULT_LAYOUT)
+    p.add_argument("--num-players", type=int, default=None, help="Default: the layout's player count.")
     p.add_argument("--ego-id", type=int, default=0)
-    p.add_argument("--n-envs", type=int, default=4)
+    p.add_argument("--n-envs", type=int, default=64)
     p.add_argument("--horizon", type=int, default=400)
     
     # Logging / runtime params
-    p.add_argument("--run-dir", default="runs/sb3_sp")
+    p.add_argument("--run-dir", default=None,
+                   help="Default: runs/sp_<layout>_seed<s> (selfplay_vec), runs/fcp_<layout>_ego<i>_seed<s> (fcp_vec), "
+                        "runs/sb3_sp (other backends). A given path is used as is.")
+    p.add_argument("--checkpoint-every", type=int, default=1_000_000,
+                   help="Save a checkpoint every N environment steps.")
     p.add_argument("--cpu", action="store_true", help="force env to run on CPU")
     p.add_argument("--gpu-id", type=int, default=0, help="CUDA device id for Madrona")
-    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--seed", type=int, default=1)
     p.add_argument("--subproc", action="store_true", help="use SubprocVecEnv instead of DummyVecEnv")
     
     # Env choice params
     p.add_argument("--env-backend",
         choices=["gym", "madrona_vec", "selfplay_vec", "selfplay_prune_vec", "fcp_vec", "nested_fcp_vec"],  # added selfplay_prune_vec
-        default="gym",
-        help="gym: single-world per proc; madrona_vec: ego-only VecEnv; selfplay_vec/selfplay_prune_vec: all agents share one policy (K*M slots); fcp_vec: fixed-partner coplay; nested_fcp_vec: SP+FCP mixed partners",
+        default="selfplay_vec",
+        help="Supported in this release: selfplay_vec (SP) and fcp_vec (FCP); the other backends are kept but not "
+             "maintained. gym: single-world per proc; madrona_vec: ego-only VecEnv; selfplay_vec/selfplay_prune_vec: all agents share one policy (K*M slots); fcp_vec: fixed-partner coplay; nested_fcp_vec: SP+FCP mixed partners",
     )
     
     # PPO training hyperparams
-    p.add_argument("--n-steps", type=int, default=4096, help="PPO rollout steps per env")
-    p.add_argument("--batch-size", type=int, default=256, help="PPO minibatch size")
+    p.add_argument("--n-steps", type=int, default=1024, help="PPO rollout steps per env")
+    p.add_argument("--batch-size", type=int, default=512, help="PPO minibatch size")
     p.add_argument("--n-epochs", type=int, default=10, help="PPO epochs per update")
-    p.add_argument("--total-steps", type=int, default=200_000)
+    p.add_argument("--total-steps", type=int, default=30_000_000)
     p.add_argument("--policy", default="MlpPolicy", help="SB3 policy class, e.g. MlpPolicy or CnnPolicy")
     p.add_argument("--learning-rate", type=float, default=3e-4)
     p.add_argument("--clip-range", type=float, default=0.2)
     p.add_argument("--target-kl", type=float, default=None)
     p.add_argument("--features-dim", type=int, default=256)
     p.add_argument("--vecnorm", action="store_true")
-    p.add_argument("--ent-coef", type=float, default=0.1)
-    p.add_argument("--max-grad-norm", type=float, default=0.1)
+    p.add_argument("--ent-coef", type=float, default=0.1, help="Paper: 0.02 for SP, 0.1 for FCP.")
+    p.add_argument("--max-grad-norm", type=float, default=0.5)
     p.add_argument("--gae-lambda", type=float, default=0.95)
     p.add_argument("--gamma", type=float, default=0.99)
 
@@ -127,19 +155,20 @@ def main():
     p.add_argument("--warmstart-prob", type=float, default=1.0,
                 help="Probability of applying warm-start on a reset (0.0-1.0)")
     p.add_argument("--warmstart-seed", type=int, default=None,
-                help="Optional separate RNG seed for warm-starts (default=None → use args.seed+1234)")
+                help="Optional separate RNG seed for warm-starts (default=None -> use args.seed+1234)")
     
     # Asymmetry params
     p.add_argument("--role-onehot", action="store_true",
                help="Append per-slot role one-hot planes to observations (selfplay_vec only)")
     
     # FCP params
-    p.add_argument("--pool-manifest", type=str, default=None, help="Path to FCP manifest.json or JSON string")
-    p.add_argument("--pool-root", type=str, default="partner_pool", help="Root folder that contains <layout>/<seed>/files")
+    p.add_argument("--pool-manifest", type=str, default=None,
+                   help="Path to FCP manifest.json or JSON string. Default for fcp_vec: <pool-root>/<layout>/manifest.json")
+    p.add_argument("--pool-root", type=str, default=DEFAULT_POOL_ROOT.as_posix(), help="Root folder that contains <layout>/<seed>/files")
     p.add_argument("--sampler-mode", type=str, default="uniform_all", help="FCP sampler mode (currently only 'uniform_all')")
     p.add_argument("--couple-by-seed", action="store_true", help="Couple partner sampling by seed within each world")
     p.add_argument("--model-device", type=str, default="cpu", help="Device for frozen partner models: 'cpu' or 'cuda'")
-    p.add_argument("--model-cache-size", type=int, default=8, help="LRU cache size for partner models")
+    p.add_argument("--model-cache-size", type=int, default=128, help="LRU cache size for partner models")
     # p.add_argument("--fcp-seed", type=int, default=None, help="RNG seed for FCP partner sampling")
     
     # Nested-FCP params (two pools: SP + FCP)
@@ -173,11 +202,16 @@ def main():
                    help="Optional RNG seed for mask generation (default = args.seed + 999)")
 
     args = p.parse_args()
+    args.num_players = resolve_num_players(args.layout, args.num_players)
+    if args.run_dir is None:
+        args.run_dir = default_run_dir(args.env_backend, args.layout, args.ego_id, args.seed)
 
     os.makedirs(args.run_dir, exist_ok=True)
     ckpt_dir = os.path.join(args.run_dir, "ckpts")
     os.makedirs(ckpt_dir, exist_ok=True)
-    torch.cuda.set_device(args.gpu_id)
+    device = pick_device(args.gpu_id)
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
     
     if args.env_backend == "selfplay_vec":
         vec_env = OvercookedSelfPlayMadronaVecEnv(
@@ -240,7 +274,7 @@ def main():
             num_players=args.num_players,
             ego_id=args.ego_id,
             n_envs=args.n_envs,
-            partner_builder=lambda n: PolicyPartner(MODEL_ZIP, device="cuda", deterministic=True),
+            partner_builder=lambda n: PolicyPartner(MODEL_ZIP, device=device, deterministic=True),
             use_env_cpu=args.cpu,
             gpu_id=args.gpu_id,
             horizon=args.horizon,
@@ -251,9 +285,8 @@ def main():
         vec_env = VecMonitor(vec_env)
         
     elif args.env_backend == "fcp_vec":
-        # Sanity check for required args
         if args.pool_manifest is None:
-            raise ValueError("--pool-manifest is required for env_backend=fcp_vec")
+            args.pool_manifest = default_pool_manifest(args.pool_root, args.layout)
 
         vec_env = OvercookedFCPMadronaVecEnv(
             layout=args.layout,
@@ -345,7 +378,7 @@ def main():
                             clip_obs=10.0, clip_reward=10.0)
         
     # make checkpoints for FCP partner pool
-    save_every_env_steps = 1_000_000
+    save_every_env_steps = args.checkpoint_every
     save_freq = max(1, save_every_env_steps // vec_env.num_envs)  # SB3 steps per callback fire
     
     checkpoint_cb = CheckpointCallback(
@@ -392,7 +425,7 @@ def main():
         print(f"[Init] Loading checkpoint: {args.init_checkpoint}")
         # Important: pass env to PPO.load to allow changing the number of vec envs
         # (set_env enforces the same num_envs as in the saved model).
-        model = PPO.load(args.init_checkpoint, env=vec_env, device='cuda')
+        model = PPO.load(args.init_checkpoint, env=vec_env, device=device)
         # If MEP was requested, attach rollout callback explicitly when calling learn()
         if pool is not None:
             print(f"[MEP] Pool initialized with {len(pool.paths)} models (device={pool.device}, n_actions={pool.n_actions})")
@@ -414,7 +447,7 @@ def main():
                 verbose=1,
                 tensorboard_log=args.run_dir,
                 seed=args.seed,
-                device='cuda',
+                device=device,
                 n_steps=args.n_steps,
                 batch_size=args.batch_size,
                 n_epochs=args.n_epochs,
@@ -437,7 +470,7 @@ def main():
                 verbose=1,
                 tensorboard_log=args.run_dir,
                 seed=args.seed,
-                device='cuda',
+                device=device,
                 n_steps=args.n_steps,
                 batch_size=args.batch_size,
                 n_epochs=args.n_epochs,
@@ -490,7 +523,7 @@ def main():
         class SaveVecNormCallback(CheckpointCallback):
             def _on_step(self) -> bool:
                 res = super()._on_step()
-                # Only when we’ve just hit a 1M-step boundary:
+                # Only when we've just hit a 1M-step boundary:
                 if self.model.num_timesteps % save_every_env_steps == 0:
                     vecnorm = VecNormalize.get_vec_normalize_env(self.model.get_env())
                     if vecnorm is not None:

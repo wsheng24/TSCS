@@ -100,22 +100,12 @@ def load_policy(path: Path, layout: str, num_players: int):
     from ctde.core.actor_wrapper import load_ctde_actor_policy
 
     obs_shape, num_actions = infer_obs_act(layout, num_players)
-    try:
-        model = load_ctde_actor_policy(
-            path,
-            obs_shape=obs_shape,
-            num_actions=num_actions,
-            device="cpu",
-        )
-    except Exception:
-        from rmappo_policy_wrapper import RMAPPOTorchPolicy
-
-        model = RMAPPOTorchPolicy(
-            model_path=path,
-            obs_shape=obs_shape,
-            num_actions=num_actions,
-            device="cpu",
-        )
+    model = load_ctde_actor_policy(
+        path,
+        obs_shape=obs_shape,
+        num_actions=num_actions,
+        device="cpu",
+    )
     if hasattr(model, "reset"):
         model.reset()
     return model

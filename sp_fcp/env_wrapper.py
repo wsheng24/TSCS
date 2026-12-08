@@ -1,4 +1,4 @@
-# minimal_sp_sb3/env_wrapper.py
+# sp_fcp/env_wrapper.py
 from __future__ import annotations
 from typing import Any, Set, Dict, Optional, Callable, Tuple, List
 import numpy as np
@@ -675,7 +675,7 @@ class RoleAugmentVecEnv(VecEnvWrapper):
         self.observation_space = spaces.Box(low=new_low, high=new_high, dtype=venv.observation_space.dtype)
 
         # Prebuild per-role planes: shape (num_roles, W, H, num_roles)
-        # We’ll index them by role and tile per batch to avoid reallocs each call.
+        # We'll index them by role and tile per batch to avoid reallocs each call.
         self._role_planes = np.zeros((self.num_roles, W, H, self.num_roles), dtype=venv.observation_space.dtype)
         for r in range(self.num_roles):
             self._role_planes[r, :, :, r] = 1.0
@@ -1068,9 +1068,9 @@ class NestedFCPMadronaVecEnv(VecEnv):
     Usage example:
       env = NestedFCPMadronaVecEnv(
           layout="pipeline", num_players=3, ego_id=0, n_envs=64,
-          sp_pool_manifest="minimal_sp_sb3/partner_pool/pipeline/manifest.json",
-          fcp_pool_manifest="minimal_sp_sb3/fcp_partner_pool/pipeline/manifest.json",
-          pool_root="minimal_sp_sb3",  # or separate roots via sp_pool_root / fcp_pool_root
+          sp_pool_manifest="sp_fcp/partner_pool/pipeline/manifest.json",
+          fcp_pool_manifest="sp_fcp/fcp_partner_pool/pipeline/manifest.json",
+          pool_root="sp_fcp",  # or separate roots via sp_pool_root / fcp_pool_root
           couple_by_seed=True, model_device="cpu", model_cache_size=128,
           gpu_id=0, policy="MlpPolicy",
       )

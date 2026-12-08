@@ -1,4 +1,4 @@
-# minimal_sp_sb3/mep.py
+# sp_fcp/mep.py
 from __future__ import annotations
 
 import json
@@ -98,7 +98,7 @@ class _LRUModelCache:
 class FrozenPopulationPool:
     """
     A frozen pool of SB3 PPO checkpoints that exposes q(a|s) as the
-    uniform average of members' policies: q(a|s) = (1/K) sum_k π_k(a|s).
+    uniform average of members' policies: q(a|s) = (1/K) sum_k pi_k(a|s).
 
     - Assumes Discrete action space across all models and same n_actions.
     - Accepts observations as numpy arrays in the *same* shape each model
@@ -108,8 +108,8 @@ class FrozenPopulationPool:
 
     Usage:
         pool = FrozenPopulationPool.from_manifest(
-            manifest_path="minimal_sp_sb3/partner_pool/pipeline/manifest.json",
-            pool_root="minimal_sp_sb3/partner_pool",
+            manifest_path="sp_fcp/partner_pool/pipeline/manifest.json",
+            pool_root="sp_fcp/partner_pool",
             device="cpu"       # or "cuda"
         )
         q = pool.probs(obs_batch)  # shape (B, n_actions)
@@ -160,7 +160,7 @@ class FrozenPopulationPool:
     @torch.no_grad()
     def _model_probs(self, model: PPO, obs_batch: np.ndarray) -> np.ndarray:
         """
-        Compute π(a|s) for a single model over a batch of observations.
+        Compute pi(a|s) for a single model over a batch of observations.
         Returns numpy array (B, n_actions).
         """
         # SB3 expects torch tensors (B, *obs_shape)

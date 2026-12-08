@@ -13,8 +13,6 @@ with that entry's copyright line.
 - Source: https://github.com/bsarkar321/madrona_rl_envs
 - Use: Provides the Madrona-based Overcooked environment that this code runs
   on. It is not included in this repository; users install it separately.
-  The R-MAPPO network code in `sp_fcp/` is adapted from its `train/MAPPO/`
-  directory (see below).
 - License: MIT License
 - Copyright (c) 2023 Bidipta Sarkar
 
@@ -35,16 +33,6 @@ with that entry's copyright line.
   installed as part of madrona_rl_envs.
 - License: MIT License
 - Copyright (c) 2019 Center for Human-Compatible AI
-
-## R-MAPPO network code (`sp_fcp/`)
-
-- Use: The R-MAPPO network code in `sp_fcp/` is adapted from `train/MAPPO/` in
-  madrona_rl_envs and is covered by the madrona_rl_envs entry above.
-- TODO: `train/MAPPO/` in madrona_rl_envs appears to be derived from an
-  earlier MAPPO implementation, but neither madrona_rl_envs nor any local copy
-  records that project's source or license. Confirm the original project and
-  copy its license name and copyright line from its license file before
-  release.
 
 ## MIT License
 

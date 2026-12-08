@@ -1,4 +1,4 @@
-# minimal_sp_sb3/utils.py
+# sp_fcp/utils.py
 from __future__ import annotations
 
 import os
@@ -185,7 +185,7 @@ def _load_nfcp_manifest(pool_manifest: str | dict, pool_root: str, expect_layout
 
 def _filter_entries_for_mode(entries, *, ego_id: int, mode: str) -> list[tuple[str,str,str]]:
     """
-    mode ∈ {"sp-only","fcp-ego","mixed"}
+    mode in {"sp-only","fcp-ego","mixed"}
     Uses path patterns to route entries without changing the 3-tuple API.
     """
     def is_sp(p):   return "/partner_pool_train/" in p.replace("\\","/")
@@ -205,7 +205,7 @@ class _LRUTorchCache:
     """
     LRU cache for partner models supporting:
       - SB3 PPO .zip  -> PolicyPartner
-      - rMAPPO .pt    -> TorchPolicyPartner  (GRU-aware, batched)
+      - R-MAPPO .pt   -> not supported in this release (raises NotImplementedError)
     Assumes a fixed obs_shape across the run (same layout), passed at init.
     """
     def __init__(
@@ -285,7 +285,7 @@ def generate_prune_masks(model: nn.Module, num_agents: int, prune_ratio: float =
     Args:
         model: PyTorch model (e.g., policy network)
         num_agents: number of agents that share parameters
-        prune_ratio: fraction of weights to prune (0.0–1.0)
+        prune_ratio: fraction of weights to prune (0.0-1.0)
         mode: "random" (uniform random) or "magnitude" (keep largest weights)
 
     Returns:

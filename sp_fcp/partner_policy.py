@@ -1,4 +1,4 @@
-# minimal_sp_sb3/partner_policy.py
+# sp_fcp/partner_policy.py
 from __future__ import annotations
 from typing import Optional, Sequence
 import numpy as np
