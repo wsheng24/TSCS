@@ -18,6 +18,9 @@ dist/
 .venv/
 venv/
 
+# Local checkout of the environment
+madrona_rl_envs/
+
 # Environment files (keep the example)
 .env
 .env.*

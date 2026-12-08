@@ -7,7 +7,7 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
-from .config import DEFAULT_RUN_PREFIX
+from .config import DEFAULT_LAYOUT, DEFAULT_RUN_PREFIX
 
 
 RUN_PATTERN = re.compile(r"^(.+)_seed(\d+)$")
@@ -23,7 +23,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--layout",
-        required=True,
+        default=DEFAULT_LAYOUT,
         help="Layout name embedded in the run folder, for example 'pipeline_three_agents'.",
     )
     parser.add_argument(
