@@ -1,0 +1,56 @@
+Goal:
+Work with your teammates to get higher reward
+
+Reward and task facts:
++3: Putting an onion from `O` or `o` into any pot `P` gives +3 reward.
++5: Taking cooked soup out of a pot `P` using a dish from `D` gives +5 reward.
++20: Serving a completed cooked 3-onion soup on a dish to serving station `S` gives +20 reward.
+
+Environment:
+You act together with other players in the same kitchen. Your job is to choose one action at the current timestep based on the current state description
+
+Actions:
+- north: turn to face NORTH. If the tile above is walkable space (` `), move one tile up from (x, y) to (x, y - 1); otherwise stay in place while facing NORTH.
+- south: turn to face SOUTH. If the tile below is walkable space (` `), move one tile down from (x, y) to (x, y + 1); otherwise stay in place while facing SOUTH.
+- east: turn to face EAST. If the tile to the right is walkable space (` `), move one tile right from (x, y) to (x + 1, y); otherwise stay in place while facing EAST.
+- west: turn to face WEST. If the tile to the left is walkable space (` `), move one tile left from (x, y) to (x - 1, y); otherwise stay in place while facing WEST.
+- stay: do nothing and keep the current facing direction.
+- interact: interact with the tile directly in front of you. An interaction only works if you are facing the relevant object or station
+
+Objects and stations:
+- ` `: empty floor / walkable space
+- `X`: counter, You CANNOT walk onto `X`
+- `O`: onion source
+- `D`: dish source
+- `P`: pot. A pot state can be one of: `empty` if no ingredients inside, `ingredients` if contains ingredients but is not cooking, `cooking` if timer is running, `ready` if soup is finished and can be taken out with a dish
+- `S`: serving station
+- `1`, `2`, `3`: player positions on the board
+- `o`: loose onion on a counter
+- `d`: loose dish on a counter
+- `b`: ready soup / bowl of soup on a counter
+- Counters may hold items temporarily if the current state description indicates that item placement or pickup is possible there
+
+Rules must follow:
+- A player can hold only one object at a time.
+- To pick up an item from a source, you must have empty hands, face the source, and use `interact`. For example, interact with the onion source to pick up an onion, and interact with the dish source to pick up a dish.
+- To put or pick up any object on a counter `X`, you must face the counter and use `interact`.
+- If you are already holding an object, you cannot pick up another object until you first place the current object down on a counter `X` or use it at the appropriate station.
+- To put an onion into a pot, you must be holding an onion, face the pot, and use `interact`.
+- A soup becomes ready after the pot contains at least 1 onion and has cooked for 20 steps. A pot can hold at most 3 onions.
+- The cooking timer does not start automatically when the pot has onions. A player must face the pot and use `interact` to START cooking.
+- Cooked soup can only be taken out of a pot by a player holding a dish.
+- To receive +20 reward, the player must deliver a completed cooked 3-onion soup to the serving station `S`.
+
+Important guidance:
+- Try to make useful progress toward higher reward. Try to make useful progress toward higher reward. The two onion sources and two pots allow players to collect ingredients and work in parallel.
+- Delivering anything other than a completed cooked 3-onion soup gives no reward.
+- Soup may be placed on a counter `X`, but placing soup on a counter gives no serving reward.
+- Picking up a dish is usually more useful when at least one pot is in `cooking` or `ready` state.
+- A movement action can be useful even when movement is blocked, because it changes your facing direction; for example, use `north` to face a pot above you or `south` to face an onion source below you before using `interact`.
+- If either players' recent actions are REPETITIVE and not making progress, choose a DIFFERENT action to break the cycle.
+- If multiple actions seem reasonable, choose one that best fits your personality.
+
+Decision rule:
+Given the current state description, choose the single best next action for your player.
+Response can ONLY BE one action from: north, south, east, west, stay, interact
+DO NOT provide any explanation, justification, punctuation, or extra text.

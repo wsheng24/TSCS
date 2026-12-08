@@ -41,6 +41,7 @@ slurm_logs/
 # Checkpoints and other large artifacts
 checkpoints/
 *.pt
+!tests/human_study/example_agents/**/*.pt
 *.pth
 *.ckpt
 *.onnx

@@ -29,7 +29,11 @@ with that entry's copyright line.
 - Source: https://github.com/HumanCompatibleAI/overcooked_ai
 - Use: The files in `layouts/` use the overcooked_ai layout format. Some are
   modified versions of layouts from overcooked_ai, and others were added for
-  this project. overcooked_ai itself is not included in this repository; it is
+  this project.
+- Included files: the 8 sprite files in `tests/human_study/static/assets/`
+  (`chefs`, `objects`, `terrain`, and `tiles`, each as `.json` and `.png`)
+  are copied unchanged from overcooked_ai.
+- The rest of overcooked_ai is not included in this repository; it is
   installed as part of madrona_rl_envs.
 - License: MIT License
 - Copyright (c) 2019 Center for Human-Compatible AI

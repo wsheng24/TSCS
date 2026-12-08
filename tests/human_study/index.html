@@ -1,0 +1,750 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Madrona Overcooked User Study</title>
+
+<style>
+  :root { --gap: 12px; }
+  body { font-family: system-ui, Arial, sans-serif; margin: 16px; }
+  #top { display: flex; flex-direction: column; gap: 10px; }
+  #bar, #players, #keybinds, #hud, #ready { display:flex; gap:var(--gap); align-items:center; flex-wrap:wrap; }
+  #game-id-label { position: fixed; top: 16px; right: 16px; z-index: 10; background: #fff; }
+  .pill { padding:8px 14px; font-size: 18px; border:1px solid #aaa; border-radius:14px; white-space: nowrap; flex-shrink: 0; }
+  .chef-pill { display:inline-flex; align-items:center; gap:6px; }
+  .chef-icon { width:48px; height:48px; image-rendering: pixelated; vertical-align:middle; }
+  .k { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:#f3f3f3; border:1px solid #ddd; border-radius:4px; padding:0 4px; }
+  button { cursor:pointer; }
+  .stage { display: flex; justify-content: center; align-items: center; margin-top: 12px; }
+  #cv { border:1px solid #ccc; image-rendering: pixelated; outline:none; background:#fff; }
+</style>
+
+<div id="top">
+  <span id="game-id-label" class="pill"></span>
+
+  <div id="bar">
+    <button id="create">Create</button>
+    <button id="reset">Reset</button>
+    <button id="stopServer">End Program</button>
+
+    <span id="config-summary" class="pill"></span>
+    <span id="status"></span>
+  </div>
+
+  <div id="keybinds"></div>
+  <div id="players"></div>
+  <div id="ready"></div>
+
+  <div id="hud">
+    <span id="hud-reward" class="pill"></span>
+    <span id="hud-steps" class="pill"></span>
+  </div>
+</div>
+
+<div class="stage">
+  <canvas id="cv" width="720" height="480" tabindex="0"></canvas>
+</div>
+
+<script>
+let NUM_PLAYERS = 0;
+
+const PRIMARY_MAP = { KeyW:'up', KeyS:'down', KeyA:'left', KeyD:'right', KeyE:'interact', KeyQ:'stay' };
+const SECONDARY_MAP = {
+  ArrowUp:'up',
+  ArrowDown:'down',
+  ArrowLeft:'left',
+  ArrowRight:'right',
+  Space:'interact',
+  Enter:'stay'
+};
+const HUMAN_KEYMAPS = [PRIMARY_MAP, SECONDARY_MAP];
+
+let envReady = false;
+let episodeReward = 0;
+let stepBusy = false;
+let episodeEnded = false;
+let appConfig = null;
+let currentActions = {};
+let actionReceived = {};
+let controllerSelections = {};
+
+function setStatus(s){ document.getElementById('status').textContent = s; }
+
+function humanPlayers() {
+  return (appConfig?.human_players || []).map(Number);
+}
+
+function mode() {
+  return appConfig?.mode || 'formal';
+}
+
+function displayController(name) {
+  return name === 'Human' ? 'Human' : 'AI';
+}
+
+function updateHudReward(lastReward, totalReward) {
+  const el = document.getElementById('hud-reward');
+  if (!el) return;
+  el.textContent = `Score: ${totalReward.toFixed(1)} | Last: ${lastReward.toFixed(1)}`;
+}
+
+function updateHudSteps(ticks, stepBudget, stepsRemaining = undefined) {
+  const el = document.getElementById('hud-steps');
+  if (!el) return;
+  const used = Number(ticks || 0);
+  if (mode() === 'practice') {
+    el.textContent = `Step: ${used} | Remaining: infinite`;
+    return;
+  }
+  if (mode() === 'replay') {
+    const total = Number(appConfig?.replay_length || stepBudget || 0);
+    el.textContent = total ? `Replay step: ${used}/${total}` : `Replay step: ${used}`;
+    return;
+  }
+  const total = Number(stepBudget || 400);
+  const rem = stepsRemaining === null ? 'infinite' : Math.max(0, Number(stepsRemaining ?? (total - used)));
+  el.textContent = `Step: ${used}/${total} | Remaining: ${rem}`;
+}
+
+function resetPendingActions() {
+  currentActions = {};
+  actionReceived = {};
+  for (const pid of humanPlayers()) {
+    currentActions[pid] = null;
+    actionReceived[pid] = false;
+  }
+  setHUD();
+}
+
+function allHumanActionsReceived() {
+  const humans = humanPlayers();
+  return humans.length > 0 && humans.every(pid => actionReceived[pid]);
+}
+
+function setHUD() {
+  const ready = document.getElementById('ready');
+  if (!ready) return;
+  ready.innerHTML = "";
+
+  if (!envReady) {
+    const span = document.createElement("span");
+    span.className = "pill";
+    span.textContent = mode() === 'replay' ? 'Create replay environment' : 'Create environment';
+    ready.appendChild(span);
+    return;
+  }
+  if (episodeEnded) {
+    const span = document.createElement("span");
+    span.className = "pill";
+    span.textContent = "Game ends.";
+    ready.appendChild(span);
+    return;
+  }
+
+  if (mode() === 'replay') {
+    const span = document.createElement("span");
+    span.className = "pill";
+    span.textContent = stepBusy ? 'Replay stepping' : 'Press Space to step forward';
+    ready.appendChild(span);
+    return;
+  }
+
+  for (const pid of humanPlayers()) {
+    const span = document.createElement("span");
+    span.className = "pill";
+    if (stepBusy) {
+      span.textContent = `P${pid} action received`;
+    } else {
+      span.textContent = actionReceived[pid] ? `P${pid} action received` : `Waiting for P${pid}`;
+    }
+    ready.appendChild(span);
+  }
+}
+
+function renderKeybinds() {
+  const keyDiv = document.getElementById("keybinds");
+  keyDiv.innerHTML = "";
+
+  if (mode() === 'replay') {
+    const span = document.createElement("span");
+    span.className = "pill";
+    span.innerHTML = `Replay: <span class="k">Space</span> step forward`;
+    keyDiv.appendChild(span);
+    return;
+  }
+
+  const labels = [
+    'W=up, A=left, S=down, D=right, E=interact, Q=stay',
+    'Up=up, Left=left, Down=down, Right=right, Space=interact, Enter=stay'
+  ];
+  humanPlayers().forEach((pid, idx) => {
+    const span = document.createElement("span");
+    span.className = "pill chef-pill";
+    span.appendChild(makeChefIcon(pid));
+    span.appendChild(document.createTextNode(`P${pid}: `));
+    const keys = document.createElement("span");
+    keys.className = "k";
+    keys.textContent = labels[idx];
+    span.appendChild(keys);
+    keyDiv.appendChild(span);
+  });
+
+  const note = document.createElement("span");
+  note.className = "pill";
+  note.innerHTML = `Note: After adding ingredients, press <span class="k">Interact</span> again to start cooking.`;
+  keyDiv.appendChild(note);
+}
+
+function renderConfigSummary() {
+  const el = document.getElementById("config-summary");
+  if (!el || !appConfig) return;
+  el.textContent = `${mode()} | ${appConfig.layout}`;
+  const gameId = document.getElementById("game-id-label");
+  if (gameId) gameId.textContent = appConfig.game_id ? `Game ID: ${appConfig.game_id}` : "";
+  renderPlayerBadges();
+}
+
+function renderPlayerBadges() {
+  const el = document.getElementById("players");
+  if (!el || !appConfig) return;
+  el.innerHTML = "";
+  const controllers = appConfig.controller_display || appConfig.controllers || {};
+  for (let pid = 1; pid <= NUM_PLAYERS; pid++) {
+    const span = document.createElement("span");
+    span.className = "pill chef-pill";
+    span.appendChild(makeChefIcon(pid));
+    span.appendChild(document.createTextNode(`P${pid}: ${displayController(controllers[String(pid)] || controllers[pid] || 'Human')}`));
+    el.appendChild(span);
+  }
+}
+
+async function loadConfig() {
+  const r = await fetch('/api/config');
+  if (!r.ok) throw new Error('config failed');
+  appConfig = await r.json();
+  NUM_PLAYERS = Number(appConfig.n_players);
+  controllerSelections = appConfig.controllers || {};
+  renderConfigSummary();
+  renderKeybinds();
+  resetPendingActions();
+}
+
+let terrainImg, terrainMeta, objectsImg, objectsMeta, chefsImg, chefsMeta, tileImg, tileMeta;
+
+async function loadJSON(url){ const r = await fetch(url); if(!r.ok) throw new Error(url); return r.json(); }
+function loadImage(url){ return new Promise((res, rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; }); }
+
+async function loadAssets(){
+  try {
+    [
+      terrainMeta, terrainImg,
+      objectsMeta, objectsImg,
+      chefsMeta,  chefsImg,
+      tileMeta,   tileImg
+    ] = await Promise.all([
+      loadJSON('/static/assets/terrain.json'),
+      loadImage('/static/assets/terrain.png'),
+      loadJSON('/static/assets/objects.json'),
+      loadImage('/static/assets/objects.png'),
+      loadJSON('/static/assets/chefs.json'),
+      loadImage('/static/assets/chefs.png'),
+      loadJSON('/static/assets/tiles.json'),
+      loadImage('/static/assets/tiles.png')
+    ]);
+
+    const ctx = document.getElementById('cv')?.getContext('2d');
+    if (ctx) ctx.imageSmoothingEnabled = false;
+  } catch {
+    setStatus('Assets: using fallbacks');
+  }
+}
+
+function findFrame(meta, tryNames){
+  const frames = meta && meta.frames ? meta.frames : {};
+  for (const name of tryNames){
+    if (frames[name]) return frames[name].frame || frames[name];
+    if (frames[name + '.png']) return frames[name + '.png'].frame || frames[name + '.png'];
+  }
+  return null;
+}
+
+function drawFrameOn(ctx, img, frame, dx, dy, size){
+  ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h, dx, dy, size, size);
+}
+
+async function createEnv(){
+  envReady = false;
+  episodeEnded = false;
+  const r = await fetch('/api/env/create', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ use_cpu:true, use_env_cpu:true })
+  });
+  if (!r.ok){
+    let msg = 'Create failed';
+    try {
+      const data = await r.json();
+      if (data?.error) msg = data.error;
+    } catch {}
+    setStatus(msg);
+    return;
+  }
+  const data = await r.json();
+  envReady = true;
+  if (data.mode) appConfig.mode = data.mode;
+  if (data.game_id !== undefined) appConfig.game_id = data.game_id;
+  if (data.human_players) appConfig.human_players = data.human_players;
+  if (data.controllers) appConfig.controllers = data.controllers;
+  if (data.controller_display) appConfig.controller_display = data.controller_display;
+  if (data.replay_length !== undefined) appConfig.replay_length = data.replay_length;
+  NUM_PLAYERS = Number(data.engine_n_players || appConfig.n_players || NUM_PLAYERS);
+  episodeReward = 0;
+  updateHudReward(0, 0);
+  updateHudSteps(0, data.step_budget || 400, data.steps_remaining);
+  resetPendingActions();
+  renderConfigSummary();
+  renderKeybinds();
+  setStatus(`Env ready: ${data.layout} (${data.width}x${data.height})`);
+  await drawState();
+  const cv = document.getElementById('cv');
+  cv && cv.focus();
+}
+
+async function resetEnv(){
+  const r = await fetch('/api/env/reset', { method: 'POST' });
+  if (!r.ok){
+    setStatus('Reset failed');
+    return;
+  }
+  episodeEnded = false;
+  episodeReward = 0;
+  updateHudReward(0, 0);
+  updateHudSteps(0, appConfig?.step_budget || 400);
+  resetPendingActions();
+  await drawState();
+  const cv = document.getElementById('cv');
+  cv && cv.focus();
+}
+
+async function stepOnce(payload){
+  if (!envReady) return;
+  const r = await fetch('/api/env/step', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  if (!r.ok) {
+    let msg = 'Step failed';
+    try {
+      const data = await r.json();
+      if (data?.error) msg = data.error;
+    } catch {}
+    setStatus(msg);
+    return null;
+  }
+
+  const data = await r.json();
+  const last = Number(data.reward || 0);
+  episodeReward += last;
+  updateHudReward(last, episodeReward);
+  if (data.ticks !== undefined) {
+    updateHudSteps(data.ticks || 0, data.step_budget || appConfig?.step_budget || 400, data.steps_remaining);
+  }
+
+  if (data.game_over || data.done) {
+    episodeEnded = true;
+    setStatus(data.step_limit_reached ? 'Game ends.' : 'Episode done. Reward: ' + last.toFixed(2));
+  } else {
+    setStatus('Step executed.');
+  }
+  return data;
+}
+
+async function replayStepOnce(){
+  if (!envReady) return;
+  const r = await fetch('/api/replay/step', { method: 'POST' });
+  if (!r.ok) {
+    setStatus('Replay step failed');
+    return;
+  }
+
+  const data = await r.json();
+  if (data.replay_done && Number(data.replay_index || 0) === 0) {
+    setStatus('Replay complete.');
+    return;
+  }
+  const last = Number(data.reward || 0);
+  episodeReward += last;
+  updateHudReward(last, episodeReward);
+  setStatus(data.replay_done ? 'Replay complete.' : 'Step executed.');
+}
+
+async function fetchState(){
+  if (!envReady) return null;
+  const r = await fetch('/api/state');
+  if (!r.ok) return null;
+  return r.json();
+}
+
+async function stopServer(){
+  try {
+    await fetch('/api/server/stop', { method: 'POST' });
+    setStatus('Server stopping. Change settings, then restart the script.');
+  } catch {
+    setStatus('Server stop requested.');
+  }
+}
+
+const TILE_SIZE = 80;
+
+const CHAR_TO_TERRAIN = {
+  ' ': ['floor.png'],
+  'X': ['counter.png'],
+  'P': ['pot.png'],
+  'O': ['onions.png'],
+  'T': ['tomatoes.png'],
+  'D': ['dishes.png'],
+  'S': ['serve.png'],
+  '1': ['floor.png'],
+  '2': ['floor.png'],
+  '3': ['floor.png'],
+  '4': ['floor.png'],
+};
+
+const CHAR_FALLBACK_COLOR_TILE = {
+  ' ': 'lightgray.png',
+  'X': 'dimgrey.png',
+  'P': 'chocolate.png',
+  'O': 'green.png',
+  'T': 'red.png',
+  'D': 'lightblue.png',
+  'S': 'yellow.png',
+};
+
+function drawFallbackTile(ctx, x, y, ch){
+  const colorName = CHAR_FALLBACK_COLOR_TILE[ch] || 'lightgray.png';
+  const colorFrame = tileMeta ? findFrame(tileMeta, [colorName]) : null;
+  if (colorFrame && tileImg){
+    drawFrameOn(ctx, tileImg, colorFrame, x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE);
+    return;
+  }
+  const cmap = { ' ': '#eee','X': '#888','P': '#a35','O':'#cfe9cf','T':'#f3c2c2','D':'#dfe3ff','S':'#ffd77a' };
+  ctx.fillStyle = cmap[ch] || '#ccc';
+  ctx.fillRect(x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE);
+  ctx.strokeStyle = '#666';
+  ctx.strokeRect(x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE);
+}
+
+function getChefBodyFrameByDir(dir, held) {
+  const d = (dir || 'SOUTH').toUpperCase();
+  let suffix = null;
+
+  if (held && typeof held === 'object' && held.SOUP) {
+    const comp = held.SOUP || {};
+    const n = Number(comp.onions || 0);
+    const m = Number(comp.tomatoes || 0);
+    if (n > 0) suffix = 'soup-onion';
+    else if (m > 0) suffix = 'soup-tomato';
+  } else if (typeof held === 'string' && held !== 'None') {
+    suffix = held.toLowerCase();
+  }
+
+  const tries = [];
+  if (suffix) {
+    tries.push(`${d}-${suffix}.png`);
+    tries.push(`${d}_${suffix}.png`);
+    tries.push(`${d}${suffix}.png`);
+  }
+  tries.push(`${d}.png`);
+  return chefsMeta ? findFrame(chefsMeta, tries) : null;
+}
+
+const HAT_BY_ID = {
+  1: {N:'NORTH-bluehat.png',  E:'EAST-bluehat.png',  S:'SOUTH-bluehat.png',  W:'WEST-bluehat.png'},
+  2: {N:'NORTH-greenhat.png', E:'EAST-greenhat.png', S:'SOUTH-greenhat.png', W:'WEST-greenhat.png'},
+  3: {N:'NORTH-redhat.png',   E:'EAST-redhat.png',   S:'SOUTH-redhat.png',   W:'WEST-redhat.png'},
+  4: {N:'NORTH-orangehat.png',E:'EAST-orangehat.png',S:'SOUTH-orangehat.png',W:'WEST-orangehat.png'},
+};
+
+function getHatFrame(id, dir){
+  const pid = Number(id);
+  if (!Number.isInteger(pid) || pid < 1 || pid > NUM_PLAYERS) return null;
+  const d = (dir || 'SOUTH')[0];
+  const map = HAT_BY_ID[pid] || HAT_BY_ID[1];
+  const name = (d === 'N') ? map.N : (d === 'E') ? map.E : (d === 'W') ? map.W : map.S;
+  return findFrame(chefsMeta, [name]);
+}
+
+function getObjectFrame(o){
+  if (!objectsMeta || !objectsMeta.frames) return null;
+
+  if (o.type !== 'soup') {
+    const key = `${o.type}.png`;
+    const entry = objectsMeta.frames[key];
+    return entry ? (entry.frame || entry) : null;
+  }
+
+  const onions = Number(o.onions || 0);
+  const tomatoes = Number(o.tomatoes || 0);
+  const ready = Number(o.ready || 0);
+
+  if (ready === 1 && onions > 0) {
+    const entry = objectsMeta.frames['soup-onion-dish.png'];
+    return entry ? (entry.frame || entry) : null;
+  }
+  if (ready === 1 && tomatoes > 0) {
+    const entry = objectsMeta.frames['soup-tomato-dish.png'];
+    return entry ? (entry.frame || entry) : null;
+  }
+  return null;
+}
+
+function getPotFrame(p){
+  if (!objectsMeta || !objectsMeta.frames) return null;
+
+  const K = (p.onions > 0) ? 'onion' : ((p.tomatoes > 0) ? 'tomato' : null);
+  if (K === null) return null;
+
+  let spriteName;
+  if (p.ready === 1) {
+    spriteName = `soup-${K}-cooked.png`;
+  } else {
+    if (K === 'onion') {
+      spriteName = `soup-onion-${p.onions}-cooking.png`;
+    } else {
+      spriteName = `soup-tomato-${p.tomatoes}-cooking.png`;
+    }
+  }
+
+  const entry = objectsMeta.frames[spriteName];
+  return entry ? (entry.frame || entry) : null;
+}
+
+function formatPotTime(remaining){
+  return String(Math.max(0, Math.ceil(Number(remaining) || 0)));
+}
+
+function drawOutlinedText(ctx, text, cx, cy, maxWidth){
+  if (!text) return;
+  ctx.save();
+  ctx.font = 'bold 18px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+  ctx.fillStyle = '#fff';
+  ctx.strokeText(text, cx, cy, maxWidth);
+  ctx.fillText(text, cx, cy, maxWidth);
+  ctx.restore();
+}
+
+function makeChefIcon(pid) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "chef-icon";
+  canvas.width = 32;
+  canvas.height = 32;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  if (chefsImg && chefsMeta) {
+    const body = getChefBodyFrameByDir("SOUTH", "None");
+    const hat = getHatFrame(pid, "SOUTH");
+    if (body) drawFrameOn(ctx, chefsImg, body, 0, 0, 32);
+    if (hat) drawFrameOn(ctx, chefsImg, hat, 0, 0, 32);
+    if (body || hat) return canvas;
+  }
+
+  const colors = ['#4a90e2', '#50e3c2', '#e94e77', '#f5a623'];
+  ctx.fillStyle = colors[(Number(pid) - 1) % colors.length];
+  ctx.beginPath();
+  ctx.arc(16, 16, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#222';
+  ctx.stroke();
+  return canvas;
+}
+
+function drawGameEndScreen() {
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  if (!cv.width) cv.width = 720;
+  if (!cv.height) cv.height = 480;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#f7f7f7';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = '#444';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, cv.width - 16, cv.height - 16);
+  ctx.fillStyle = '#111';
+  ctx.font = 'bold 56px system-ui, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('GAME ENDS', cv.width / 2, cv.height / 2);
+}
+
+async function drawState(){
+  if (episodeEnded) {
+    drawGameEndScreen();
+    return;
+  }
+  const st = await fetchState();
+  if (!st) return;
+  if (st.game_over) {
+    episodeEnded = true;
+    updateHudSteps(st.ticks || 0, st.step_budget || 400, st.steps_remaining);
+    drawGameEndScreen();
+    return;
+  }
+
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const W = st.width, H = st.height;
+
+  cv.width = W * TILE_SIZE;
+  cv.height = H * TILE_SIZE;
+
+  for (let y = 0; y < H; y++){
+    for (let x = 0; x < W; x++){
+      const ch = st.terrain[y][x];
+      let drawn = false;
+      if (terrainMeta && terrainImg){
+        const tries = CHAR_TO_TERRAIN[ch] || [];
+        const fr = findFrame(terrainMeta, tries);
+        if (fr){
+          drawFrameOn(ctx, terrainImg, fr, x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE);
+          drawn = true;
+        }
+      }
+      if (!drawn) drawFallbackTile(ctx, x, y, ch);
+    }
+  }
+
+  for (const o of st.objects || []){
+    const fr = getObjectFrame(o);
+    if (fr && objectsImg) {
+      drawFrameOn(ctx, objectsImg, fr, o.x * TILE_SIZE, o.y * TILE_SIZE, TILE_SIZE);
+      continue;
+    }
+    if (o.type === 'soup') continue;
+    ctx.fillStyle = (o.type === 'onion') ? '#7fbf7f'
+                : (o.type === 'tomato') ? '#d65c5c'
+                : (o.type === 'dish') ? '#dfe3ff'
+                : '#ffd77a';
+    ctx.beginPath();
+    ctx.arc(o.x * TILE_SIZE + TILE_SIZE / 2, o.y * TILE_SIZE + TILE_SIZE / 2, TILE_SIZE * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (const p of st.pots || []) {
+    const fr = getPotFrame(p);
+    if (fr && objectsImg) {
+      drawFrameOn(ctx, objectsImg, fr, p.x * TILE_SIZE, p.y * TILE_SIZE, TILE_SIZE);
+    }
+    if (p.ready === 0 && (p.remaining || 0) > 0) {
+      const cx = p.x * TILE_SIZE + TILE_SIZE * 0.5;
+      const cy = p.y * TILE_SIZE + TILE_SIZE * 0.5;
+      drawOutlinedText(ctx, formatPotTime(p.remaining), cx, cy, TILE_SIZE * 0.5);
+    }
+  }
+
+  const players = (st.players || []).slice().sort((a,b)=> (a.id||0)-(b.id||0));
+  for (const p of players){
+    const dx = p.x * TILE_SIZE, dy = p.y * TILE_SIZE;
+    const frBody = chefsMeta && getChefBodyFrameByDir(p.dir, p.held);
+    if (frBody && chefsImg) drawFrameOn(ctx, chefsImg, frBody, dx, dy, TILE_SIZE);
+    const frHat = chefsMeta && getHatFrame(p.id, p.dir);
+    if (frHat && chefsImg) drawFrameOn(ctx, chefsImg, frHat, dx, dy, TILE_SIZE);
+
+    if (!frBody){
+      const colors = ['#4a90e2','#50e3c2','#e94e77'];
+      const c = colors[(p.id-1) % colors.length];
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(dx + TILE_SIZE/2, dy + TILE_SIZE/2, TILE_SIZE * 0.35, 0, Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+
+  updateHudSteps(st.ticks || 0, st.step_budget || 400, st.steps_remaining);
+}
+
+function keyToHumanAction(code) {
+  const humans = humanPlayers();
+  for (let slot = 0; slot < humans.length; slot++) {
+    const action = HUMAN_KEYMAPS[slot]?.[code];
+    if (action) return { pid: humans[slot], action };
+  }
+  return null;
+}
+
+async function commitReadyStep() {
+  if (!envReady || stepBusy) return;
+  stepBusy = true;
+  setHUD();
+
+  const actions = humanPlayers().map(pid => ({ id: pid, action: currentActions[pid] || 'stay' }));
+
+  try {
+    const data = await stepOnce({ actions });
+    if (data?.game_over || data?.done || episodeEnded) {
+      drawGameEndScreen();
+    } else {
+      await drawState();
+    }
+  } finally {
+    stepBusy = false;
+    if (!episodeEnded) resetPendingActions();
+    else setHUD();
+  }
+}
+
+async function handleKeyDown(e){
+  if (!envReady || episodeEnded) return;
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter'].includes(e.code)) e.preventDefault();
+  if (e.repeat || stepBusy) return;
+
+  if (mode() === 'replay') {
+    if (e.code !== 'Space') return;
+    stepBusy = true;
+    setHUD();
+    try {
+      await replayStepOnce();
+      await drawState();
+    } finally {
+      stepBusy = false;
+      setHUD();
+    }
+    return;
+  }
+
+  const mapped = keyToHumanAction(e.code);
+  if (!mapped) return;
+
+  currentActions[mapped.pid] = mapped.action;
+  actionReceived[mapped.pid] = true;
+  setHUD();
+  if (allHumanActionsReceived()) await commitReadyStep();
+}
+
+document.getElementById('create').onclick = createEnv;
+document.getElementById('reset').onclick = resetEnv;
+document.getElementById('stopServer').onclick = stopServer;
+
+window.addEventListener('keydown', handleKeyDown);
+
+(async function init(){
+  await loadAssets().catch(()=>{});
+  await loadConfig().catch((e)=>{
+    console.error("config error:", e);
+    setStatus('Config failed');
+  });
+  const cv = document.getElementById('cv');
+  cv.addEventListener('mousedown', ()=>cv.focus());
+  window.focus();
+  cv.focus();
+  setHUD();
+  updateHudReward(0, 0);
+  updateHudSteps(0, appConfig?.step_budget || 400);
+  setStatus(mode() === 'replay' ? 'Ready. Create replay environment.' : 'Ready. Create an environment.');
+})();
+</script>
