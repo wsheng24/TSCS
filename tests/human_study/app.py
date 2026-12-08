@@ -45,6 +45,8 @@ IDX2A = {v: k for k, v in AIDX.items()}
 DEFAULT_STEP_BUDGET = 400
 NUM_PLAYERS = 3
 RANDOM_ACTIONS = ("north", "south", "east", "west", "stay", "interact")
+REPLACE_ATTEMPTS = 10
+REPLACE_WAIT_SECONDS = 0.2
 
 # Filled from the command-line arguments by configure().
 USER_STUDY_CONFIG: dict = {}
@@ -179,20 +181,40 @@ def _history_metadata(config: dict, controllers: dict[int, str]) -> dict:
     }
 
 
-def _start_history(config: dict, controllers: dict[int, str]) -> None:
-    ENV["history"] = None
-    ENV["history_path"] = None
+def _new_history(config: dict, controllers: dict[int, str]) -> tuple[dict | None, str | None]:
+    """Create and write the log of a new game; return (None, None) in replay mode; raise if it cannot be created."""
     if config["mode"] not in ("formal", "practice"):
-        return
+        return None, None
 
     out_dir = _history_run_dir(config, controllers)
     if os.path.exists(out_dir):
         raise FileExistsError(f"Game history path already exists for game_id '{config['game_id']}': {out_dir}")
     os.makedirs(out_dir, exist_ok=False)
     path = os.path.join(out_dir, f"{config['game_id']}.json")
-    ENV["history"] = {"metadata": _history_metadata(config, controllers), "steps": []}
-    ENV["history_path"] = path
-    _save_history()
+    history = {"metadata": _history_metadata(config, controllers), "steps": []}
+    _write_history(history, path)
+    return history, path
+
+
+def _write_history(history: dict, path: str) -> None:
+    """Write a game log through a temporary file."""
+    tmp_path = f"{path}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=2)
+        f.write("\n")
+    _replace_with_retries(tmp_path, path)
+
+
+def _replace_with_retries(src: str, dst: str) -> None:
+    """Replace dst with src, retrying while another process holds the file; raise after the last attempt."""
+    for attempt in range(1, REPLACE_ATTEMPTS + 1):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt == REPLACE_ATTEMPTS:
+                raise
+            time.sleep(REPLACE_WAIT_SECONDS)
 
 
 def _save_history() -> None:
@@ -200,11 +222,7 @@ def _save_history() -> None:
     path = ENV.get("history_path")
     if not history or not path:
         return
-    tmp_path = f"{path}.tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(history, f, indent=2)
-        f.write("\n")
-    os.replace(tmp_path, path)
+    _write_history(history, path)
 
 
 def _record_history_step(actions_by_id: dict[int, str], reward: float, done: bool) -> None:
@@ -273,6 +291,42 @@ def _get_ai_model(name: str, layout: str, pid: int):
     ENV["ai_models"][cache_key] = model
     print(f"[AI] {name} loaded ({model_kind}): layout='{layout}', pid={pid}, path='{path}'")
     return model
+
+
+def _ai_action(model, obs_list, id2s: dict[int, int], pid: int) -> str:
+    """Return the action the AI agent samples for its player slot."""
+    s = id2s.get(pid, pid - 1)
+    obs = obs_list[s].obs[0].detach().cpu().numpy().astype(np.float32, copy=False)
+    act_idx, _ = model.predict(obs, deterministic=False)
+    return IDX2A[int(act_idx)]
+
+
+def _choose_ai_actions(env, controllers: dict[int, str], acts_by_id: dict[int, str], id2s: dict[int, int],
+                       layout: str, mode: str) -> None:
+    """Set the action of every AI slot (random in practice mode); raise if the agent cannot act."""
+    obs_list = None if mode == "practice" else env.get_obs()
+    for pid in range(1, len(acts_by_id) + 1):
+        ctrl = controllers.get(pid, "Human")
+        if ctrl == "Human":
+            continue
+        if mode == "practice":
+            acts_by_id[pid] = random.choice(RANDOM_ACTIONS)
+            continue
+        if ctrl not in _ai_names():
+            continue
+        model = _get_ai_model(ctrl, layout, pid=pid)
+        acts_by_id[pid] = _ai_action(model, obs_list, id2s, pid)
+
+
+def _record_ai_steps(env, controllers: dict[int, str], idxs: list[int], layout: str, mode: str) -> None:
+    """Pass the joint action to every AI agent that keeps a history; raise if one cannot."""
+    for pid in range(1, len(idxs) + 1):
+        ctrl = controllers.get(pid, "Human")
+        if mode == "practice" or ctrl not in _ai_names():
+            continue
+        model = _get_ai_model(ctrl, layout, pid=pid)
+        if hasattr(model, "record_step"):
+            model.record_step(env=env, joint_action_indices=idxs)
 
 
 @app.route("/")
@@ -352,6 +406,20 @@ def api_env_create():
     except Exception as e:
         return jsonify({"error": f"layout read failed: {e}"}), 500
 
+    try:
+        id2s, s2id = build_id2s_mapping_from_spawns(env, grid_chars)
+    except Exception:
+        p = int(env.num_players)
+        id2s = {i: i - 1 for i in range(1, p + 1)}
+        s2id = {s: s + 1 for s in range(p)}
+
+    try:
+        history, history_path = _new_history(config, controllers)
+    except FileExistsError as e:
+        return jsonify({"error": f"No game was started because its log could not be created: {e}"}), 409
+    except Exception as e:
+        return jsonify({"error": f"No game was started because its log could not be created: {e}"}), 500
+
     ENV.update(
         {
             "env": env,
@@ -367,8 +435,8 @@ def api_env_create():
             "mode": config["mode"],
             "game_id": config.get("game_id"),
             "human_players": list(config["human_players"]),
-            "history": None,
-            "history_path": None,
+            "history": history,
+            "history_path": history_path,
             "replay_steps": replay_data["steps"] if replay_data else [],
             "replay_index": 0,
             "episode_reward": 0.0,
@@ -387,22 +455,8 @@ def api_env_create():
         "horizon": horizon,
         "num_players": n_players,
     }
-
-    try:
-        id2s, s2id = build_id2s_mapping_from_spawns(env, grid_chars)
-    except Exception:
-        p = int(env.num_players)
-        id2s = {i: i - 1 for i in range(1, p + 1)}
-        s2id = {s: s + 1 for s in range(p)}
-
     ENV["id2s"] = id2s
     ENV["s2id"] = s2id
-    try:
-        _start_history(config, controllers)
-    except FileExistsError as e:
-        return jsonify({"error": str(e)}), 409
-    except Exception as e:
-        return jsonify({"error": f"history init failed: {e}"}), 500
 
     spawns_from_grid = find_spawn_positions_from_grid(grid_chars)
     pos0, _, _, _ = decode_positions_dirs_held_and_objects(env)
@@ -431,6 +485,22 @@ def api_env_create():
     )
 
 
+def _formal_reset_message() -> str:
+    """Return the message that refuses a reset in formal mode."""
+    return (
+        f"Reset is not allowed in formal mode. The log of game '{ENV.get('game_id')}' is kept unchanged at "
+        f"{ENV.get('history_path')}. Restart the server with a new --game-id to play another game."
+    )
+
+
+def _next_practice_game_id(config: dict, controllers: dict[int, str]) -> str:
+    """Return the first '<game_id>_<n>' (n >= 2) whose practice log folder does not exist yet."""
+    n = 2
+    while os.path.exists(_history_run_dir({**config, "game_id": f"{config['game_id']}_{n}"}, controllers)):
+        n += 1
+    return f"{config['game_id']}_{n}"
+
+
 @app.post("/api/env/reset")
 def api_env_reset():
     old_env = ENV.get("env")
@@ -440,6 +510,20 @@ def api_env_reset():
     params = ENV.get("create_params")
     if not params:
         return jsonify({"error": "missing create params to recreate env"}), 500
+    if ENV.get("mode") == "formal":
+        return jsonify({"error": _formal_reset_message()}), 409
+
+    config = _active_config()
+    controllers = ENV.get("controllers") or {}
+    if config["mode"] == "practice":
+        config["game_id"] = _next_practice_game_id(config, controllers)
+    try:
+        history, history_path = _new_history(config, controllers)
+    except Exception as e:
+        return jsonify(
+            {"error": f"The game was not reset because its new log could not be created: {e}. "
+                      "Restart the server with a new --game-id."}
+        ), 409
 
     env = OvercookedMadrona(**params)
     ENV["env"] = env
@@ -459,14 +543,14 @@ def api_env_reset():
         s2id = {s: s + 1 for s in range(p)}
     ENV["id2s"] = id2s
     ENV["s2id"] = s2id
-    try:
-        config = _active_config()
-        if config["mode"] in ("formal", "practice"):
-            _start_history(config, ENV.get("controllers") or {})
-    except Exception as e:
-        print("[history reset warning]", e)
+    ENV["history"] = history
+    ENV["history_path"] = history_path
+    if history:
+        ENV["game_id"] = history["metadata"]["game_id"]
 
-    return jsonify({"ok": True, "id2s": id2s, "step_budget": int(ENV["step_budget"])})
+    return jsonify(
+        {"ok": True, "id2s": id2s, "step_budget": int(ENV["step_budget"]), "game_id": ENV.get("game_id")}
+    )
 
 
 @app.post("/api/env/step")
@@ -477,6 +561,7 @@ def api_env_step():
 
     data = request.get_json(force=True, silent=True) or {}
     p = int(env.num_players)
+    controllers = {int(k): v for k, v in (ENV.get("controllers") or {}).items()}
 
     acts_by_id = {i: "stay" for i in range(1, p + 1)}
     if isinstance(data.get("actions"), list):
@@ -484,12 +569,11 @@ def api_env_step():
             try:
                 pid = int(item.get("id", -1))
                 aname = normalize_action(item.get("action", "stay"))
-                if 1 <= pid <= p:
+                if 1 <= pid <= p and controllers.get(pid, "Human") == "Human":
                     acts_by_id[pid] = aname
             except Exception:
                 pass
 
-    controllers = {int(k): v for k, v in (ENV.get("controllers") or {}).items()}
     id2s = ENV.get("id2s") or {i: i - 1 for i in range(1, p + 1)}
     active_layout = ENV.get("layout")
     mode = ENV.get("mode", "formal")
@@ -523,46 +607,21 @@ def api_env_step():
             }
         )
 
-    obs_list = None
-    if mode != "practice":
-        try:
-            obs_list = env.get_obs()
-        except Exception as e:
-            print("[env.get_obs error]", e)
+    if mode in ("formal", "practice") and not ENV.get("history"):
+        return jsonify({"error": "No game log is open, so the step was not played. Create a new game."}), 409
 
-    for pid in range(1, p + 1):
-        ctrl = controllers.get(pid, "Human")
-        if ctrl == "Human":
-            continue
-        if mode == "practice":
-            acts_by_id[pid] = random.choice(RANDOM_ACTIONS)
-            continue
-        if ctrl not in _ai_names():
-            continue
-        try:
-            model = _get_ai_model(ctrl, active_layout, pid=pid)
-            if obs_list is None:
-                continue
-            s = id2s.get(pid, pid - 1)
-            obs = obs_list[s].obs[0].detach().cpu().numpy().astype(np.float32, copy=False)
-            act_idx, _ = model.predict(obs, deterministic=False)
-            acts_by_id[pid] = IDX2A[int(act_idx)]
-        except Exception as e:
-            print(f"[AI override error] pid={pid}, ctrl={ctrl}, layout={active_layout} -> {e}")
+    try:
+        _choose_ai_actions(env, controllers, acts_by_id, id2s, active_layout, mode)
+    except Exception as e:
+        return jsonify({"error": f"The AI agent could not choose its action, so the step was not played: {e}"}), 500
 
     acts_s = pack_actions_in_s_order(acts_by_id, id2s, p)
     idxs = [int(AIDX[a]) for a in acts_s]
 
-    for pid in range(1, p + 1):
-        ctrl = controllers.get(pid, "Human")
-        if mode == "practice" or ctrl not in _ai_names():
-            continue
-        try:
-            model = _get_ai_model(ctrl, active_layout, pid=pid)
-            if hasattr(model, "record_step"):
-                model.record_step(env=env, joint_action_indices=idxs)
-        except Exception as e:
-            print(f"[AI history warning] pid={pid}, ctrl={ctrl}, layout={active_layout} -> {e}")
+    try:
+        _record_ai_steps(env, controllers, idxs, active_layout, mode)
+    except Exception as e:
+        return jsonify({"error": f"The AI agent could not record the joint action, so the step was not played: {e}"}), 500
 
     acts_tensor = torch.tensor(idxs, dtype=torch.int32).view(p, 1, 1)
     _, rewards, dones, _ = env.n_step(acts_tensor)
@@ -735,6 +794,16 @@ def api_set_controllers():
             return jsonify({"ok": False, "error": f"Unknown controller '{v}' for player {pid}"}), 400
         new_map[pid] = v
 
+    config = _active_config()
+    if config["mode"] in ("formal", "practice"):
+        fixed = _controllers_from_config(config)
+        changed = sorted(pid for pid, v in new_map.items() if fixed.get(pid) != v)
+        if changed:
+            return jsonify(
+                {"ok": False, "error": f"Roles are fixed in {config['mode']} mode; "
+                                      f"the controller of player(s) {changed} cannot change."}
+            ), 409
+
     cur = ENV.get("controllers") or {}
     cur.update(new_map)
     ENV["controllers"] = cur
@@ -865,7 +934,7 @@ def config_from_args(args: argparse.Namespace, num_players: int) -> dict:
 
 
 def configure(args: argparse.Namespace) -> None:
-    """Validate the arguments, store the configuration and agent settings, and seed the random generators."""
+    """Validate the arguments and store the configuration and agent settings."""
     check_agent_file(args.agent)
     check_label(args.method, "--method")
     check_label(args.layout, "--layout")
@@ -887,7 +956,35 @@ def configure(args: argparse.Namespace) -> None:
         human_players=list(config["human_players"]),
         controllers={pid: "Human" for pid in range(1, num_players + 1)},
     )
-    seed_all(args.seed)
+
+
+def check_agent_acts(config: dict) -> None:
+    """Load --agent for the configured layout and AI slot and let it act once; raise if it cannot."""
+    ai_pid = int(next(iter(config["ai_players"])))
+    layout, num_players = config["layout"], int(config["n_players"])
+    try:
+        model, path, kind = load_model(
+            SETTINGS["agent"],
+            layout,
+            num_players,
+            ai_pid,
+            training_runs_root=SETTINGS["training_runs_root"],
+            transformer_run_name=SETTINGS["transformer_run_name"],
+        )
+        _check_first_action(model, layout, num_players, ai_pid, int(config["step_budget"]))
+    except Exception as e:
+        raise RuntimeError(f"--agent cannot play player {ai_pid} on layout '{layout}': {e}") from e
+    print(f"[AI] {SETTINGS['method']} ({kind}) can play player {ai_pid} on '{layout}': {path}")
+
+
+def _check_first_action(model, layout: str, num_players: int, pid: int, horizon: int) -> None:
+    """Let the agent choose one action on the layout's first state; raise if it cannot."""
+    env = _create_overcooked_env(layout, num_players, 0, True, True, horizon)
+    try:
+        id2s, _ = build_id2s_mapping_from_spawns(env, load_grid_from_layout_name(layout))
+        _ai_action(model, env.get_obs(), id2s, pid)
+    finally:
+        env.close()
 
 
 def is_loopback(host: str) -> bool:
@@ -914,6 +1011,10 @@ def main() -> None:
     configure(args)
     warn_if_not_loopback(args.host)
     _assert_startup_history_path_available()
+    config = _active_config()
+    if config["mode"] != "replay":
+        check_agent_acts(config)
+    seed_all(args.seed)
     app.run(host=args.host, port=args.port)
 
 

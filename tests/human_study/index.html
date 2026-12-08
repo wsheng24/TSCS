@@ -22,7 +22,7 @@
 
   <div id="bar">
     <button id="create">Create</button>
-    <button id="reset">Reset</button>
+    <button id="reset" disabled hidden>Reset</button>
     <button id="stopServer">End Program</button>
 
     <span id="config-summary" class="pill"></span>
@@ -200,6 +200,15 @@ function renderConfigSummary() {
   const gameId = document.getElementById("game-id-label");
   if (gameId) gameId.textContent = appConfig.game_id ? `Game ID: ${appConfig.game_id}` : "";
   renderPlayerBadges();
+  updateResetButton();
+}
+
+function updateResetButton() {
+  const btn = document.getElementById("reset");
+  if (!btn) return;
+  const allowed = Boolean(appConfig) && mode() !== 'formal';
+  btn.disabled = !allowed;
+  btn.hidden = !allowed;
 }
 
 function renderPlayerBadges() {
@@ -310,8 +319,18 @@ async function createEnv(){
 async function resetEnv(){
   const r = await fetch('/api/env/reset', { method: 'POST' });
   if (!r.ok){
-    setStatus('Reset failed');
+    let msg = 'Reset failed';
+    try {
+      const data = await r.json();
+      if (data?.error) msg = data.error;
+    } catch {}
+    setStatus(msg);
     return;
+  }
+  const data = await r.json();
+  if (data.game_id !== undefined && data.game_id !== null) {
+    appConfig.game_id = data.game_id;
+    renderConfigSummary();
   }
   episodeEnded = false;
   episodeReward = 0;
